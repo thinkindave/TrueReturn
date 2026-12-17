@@ -1160,6 +1160,28 @@ function calcReformImpact({ saleArgs, quarantineRows = [], years }) {
   };
 }
 
+// ── Marginal tax rate options (#27) ─────────────────────────────────────
+// Option values of #marginalTaxRateSelect in index.html (checked by smoke check 20).
+const TAX_RATE_OPTIONS = ['0', '0.15', '0.30', '0.37', '0.45', '0.47'];
+// Provenance of those options and their income ranges. Smoke check 20 fails
+// after validTo on purpose (same mechanism as check 10): the bottom rate is
+// legislated to fall to 14% from 1 July 2027, so the select, its ranges and
+// LEGACY_TAX_RATES must be refreshed from the ATO then.
+const TAX_RATE_SCHEDULE = {
+  year: '2026-27',
+  source: 'ato.gov.au "Tax rates – Australian resident", last updated 13 August 2026',
+  validTo: '2027-06-30',
+};
+// Pre-2024 rates that no longer exist, mapped to their current-schedule successors.
+const LEGACY_TAX_RATES = { '0.19': '0.15', '0.325': '0.30' };
+// Saved state (localStorage, #s= share links, imported JSON) written before the
+// #27 fix holds 0.19 / 0.325. Without migration the select shows blank while the
+// hidden per-property field keeps feeding the stale rate into calculations.
+function normaliseTaxRate(v) {
+  const key = String(v);
+  return Object.prototype.hasOwnProperty.call(LEGACY_TAX_RATES, key) ? LEGACY_TAX_RATES[key] : v;
+}
+
 // ── Node export guard ────────────────────────────────────────────────────
 if (typeof module !== 'undefined' && module.exports) {
   module.exports = {
@@ -1177,5 +1199,6 @@ if (typeof module !== 'undefined' && module.exports) {
     calcBenchmark, BENCHMARK_PRESETS, calcBenchmarkLine,
     calcLeverageLine, calcReformImpact,
     DISCLAIMERS,
+    TAX_RATE_OPTIONS, TAX_RATE_SCHEDULE, LEGACY_TAX_RATES, normaliseTaxRate,
   };
 }

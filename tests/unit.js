@@ -5,7 +5,8 @@
 const { assert, test, approxEqual, summary } = require('./harness.js');
 const { formatCurrency, calcStampDuty, calcDepreciation, stateDefaults, calcLeverageLine,
         calcBenchmarkLine, calcBenchmark, BENCHMARK_PRESETS, addYearsISO,
-        annualizedReturn } = require('../engine.js');
+        annualizedReturn, TAX_RATE_OPTIONS, LEGACY_TAX_RATES, normaliseTaxRate,
+        TAX_RATE_SCHEDULE } = require('../engine.js');
 
 // ---------------------------------------------------------------------------
 // formatCurrency tests
@@ -2768,6 +2769,58 @@ test('hidden when the property return is not finite', () => {
   // Issue #13's shape: NaN sailing through into a "NaN%" render.
   assert.strictEqual(calcBenchmarkLine({ ...BENCHMARK_BASE_INPUT, annualisedReturn: NaN }).show, false);
   assert.strictEqual(calcBenchmarkLine({ ...BENCHMARK_BASE_INPUT, annualisedReturn: null }).show, false);
+});
+
+// ---------------------------------------------------------------------------
+// normaliseTaxRate (#27) — migrates pre-2024 saved rates
+// ---------------------------------------------------------------------------
+
+console.log('\nnormaliseTaxRate');
+
+test('maps legacy 0.19 string to 0.15', () => {
+  assert.strictEqual(normaliseTaxRate('0.19'), '0.15');
+});
+
+test('maps legacy 0.325 string to 0.30', () => {
+  assert.strictEqual(normaliseTaxRate('0.325'), '0.30');
+});
+
+test('maps legacy 0.19 number to 0.15', () => {
+  assert.strictEqual(normaliseTaxRate(0.19), '0.15');
+});
+
+test('maps legacy 0.325 number to 0.30', () => {
+  assert.strictEqual(normaliseTaxRate(0.325), '0.30');
+});
+
+test('leaves current rates unchanged', () => {
+  assert.strictEqual(normaliseTaxRate('0.37'), '0.37');
+  assert.strictEqual(normaliseTaxRate('0.47'), '0.47');
+  assert.strictEqual(normaliseTaxRate('0'), '0');
+});
+
+test('leaves null, undefined and empty string unchanged', () => {
+  assert.strictEqual(normaliseTaxRate(null), null);
+  assert.strictEqual(normaliseTaxRate(undefined), undefined);
+  assert.strictEqual(normaliseTaxRate(''), '');
+});
+
+test('every legacy target is an offered option', () => {
+  Object.keys(LEGACY_TAX_RATES).forEach(k => {
+    assert.ok(TAX_RATE_OPTIONS.includes(LEGACY_TAX_RATES[k]), k + ' -> ' + LEGACY_TAX_RATES[k]);
+  });
+});
+
+test('no legacy key is still an offered option', () => {
+  Object.keys(LEGACY_TAX_RATES).forEach(k => {
+    assert.ok(!TAX_RATE_OPTIONS.includes(k), k + ' is both legacy and offered');
+  });
+});
+
+test('the tax rate schedule records its income year, source and expiry', () => {
+  assert.strictEqual(TAX_RATE_SCHEDULE.year, '2026-27');
+  assert.ok(/ato\.gov\.au/.test(TAX_RATE_SCHEDULE.source), 'source must cite the ATO');
+  assert.strictEqual(TAX_RATE_SCHEDULE.validTo, '2027-06-30');
 });
 
 // ---------------------------------------------------------------------------

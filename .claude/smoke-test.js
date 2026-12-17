@@ -23,7 +23,7 @@ const ABOUT_PATH = path.join(__dirname, '../about.html');
 // that silently shrinks (or stops running its tests at all) fails the check.
 const TESTS_DIR = path.join(__dirname, '../tests');
 const TEST_SUITES = [
-  { label: 'tests/unit.js', file: path.join(TESTS_DIR, 'unit.js'), minTests: 248 },
+  { label: 'tests/unit.js', file: path.join(TESTS_DIR, 'unit.js'), minTests: 257 },
   { label: 'tests/engine.test.js', file: path.join(TESTS_DIR, 'engine.test.js'), minTests: 138 }
 ];
 
@@ -1031,6 +1031,83 @@ if (inlineHandlers && inlineHandlers.length > 0) {
     ok(`About page figures match engine.js (${ageOptions.length} age brackets multiplied out against `
       + `calcDepreciation in about.html and the in-app tax note, ${costFields.length} per-state cost ranges `
       + `with state attribution over ${stateKeys.length} states, ${fixedFees.length} fixed fees)`);
+  }
+})();
+
+// 20. The tax-rate select must match the engine's list, and saved rates must be
+//     migrated on restore (#27).
+//
+//     The select's options are hand-written HTML; TAX_RATE_OPTIONS in engine.js
+//     is the list the tests and the legacy-rate migration are built around. If
+//     they drift, a saved rate can restore to a blank select while the hidden
+//     per-property field keeps feeding the stale rate into calculations.
+(function checkTaxRateSelectMatchesEngine() {
+  let engineMod;
+  try {
+    engineMod = require(ENGINE_PATH);
+  } catch (e) {
+    fail('Could not require engine.js for the tax rate check: ' + e.message);
+    return;
+  }
+  const { TAX_RATE_OPTIONS } = engineMod;
+  if (!Array.isArray(TAX_RATE_OPTIONS)) {
+    fail('engine.js must export TAX_RATE_OPTIONS (array of option value strings) — the tax rate select cannot be checked without it');
+    return;
+  }
+  const html = fs.readFileSync(HTML_PATH, 'utf8');
+  const sel = html.match(/<select id="marginalTaxRateSelect"[^>]*>([\s\S]*?)<\/select>/);
+  if (!sel) {
+    fail('index.html has no <select id="marginalTaxRateSelect"> — the tax rate options cannot be checked');
+    return;
+  }
+  const values = [...sel[1].matchAll(/<option\s+value="([^"]*)"/g)].map(m => m[1]);
+  let bad = 0;
+  if (JSON.stringify(values) !== JSON.stringify(TAX_RATE_OPTIONS)) {
+    fail('index.html #marginalTaxRateSelect option values [' + values.join(', ') + '] differ from engine.js TAX_RATE_OPTIONS ['
+      + TAX_RATE_OPTIONS.join(', ') + '] — change the <option> values in index.html (or TAX_RATE_OPTIONS in engine.js) so they match, in the same order');
+    bad++;
+  }
+  // The two load-bearing migration sites, both inside deserializeState (the
+  // one path for truereturn_state, #s= links and JSON import). The per-property
+  // hidden field is what every calculation reads; the fallback covers old saves
+  // whose properties carry no marginalTaxRate. Each is matched by its own
+  // pattern, so reverting either one fails even while the others remain.
+  // Not checked: the state.taxRate -> select line (selectEntry overwrites it
+  // from the hidden field) and the truereturn_taxrate key restore near the
+  // foot of the script, which is vestigial: nothing seeds the hidden field from
+  // that key, and selectEntry overwrites the select it sets.
+  const body = (html.match(/function deserializeState\(state\)[\s\S]*?function autoSave\(/) || [''])[0];
+  if (!body) {
+    fail('index.html: could not locate deserializeState to check the saved-rate migration');
+    bad++;
+  } else {
+    [
+      { name: 'per-property marginalTaxRate restore', re: /normaliseTaxRate\(prop\[f\]\)/,
+        fix: 'restore the per-property field as normaliseTaxRate(prop[f])' },
+      { name: 'fallbackTaxRate', re: /fallbackTaxRate\s*=\s*normaliseTaxRate\(/,
+        fix: 'set fallbackTaxRate = normaliseTaxRate(state.taxRate) || ...' }
+    ].forEach(site => {
+      if (!site.re.test(body)) {
+        fail('index.html deserializeState: the ' + site.name + ' does not call normaliseTaxRate() — ' + site.fix
+          + ', so pre-fix saved rates (0.19 / 0.325) are migrated instead of feeding stale rates into calculations');
+        bad++;
+      }
+    });
+  }
+  // Dated on purpose, like check 10: the options are one income year's schedule.
+  const sched = engineMod.TAX_RATE_SCHEDULE;
+  const todayIso = new Date().toISOString().slice(0, 10);
+  if (!sched || !sched.validTo) {
+    fail('engine.js must export TAX_RATE_SCHEDULE with a validTo date — the tax rate options cannot be dated without it');
+    bad++;
+  } else if (todayIso > sched.validTo) {
+    fail('Tax rate options are the ' + sched.year + ' schedule, valid to ' + sched.validTo
+      + ' — refresh TAX_RATE_OPTIONS, LEGACY_TAX_RATES and TAX_RATE_SCHEDULE in engine.js and the select\'s options and ranges in index.html from the ATO (the bottom rate is legislated to be 14% from 1 July 2027)');
+    bad++;
+  }
+  if (bad === 0) {
+    ok('Tax rate select matches engine.js TAX_RATE_OPTIONS (' + values.length + ' options, ' + sched.year
+      + ' schedule, valid to ' + sched.validTo + ') and deserializeState migrates saved rates');
   }
 })();
 

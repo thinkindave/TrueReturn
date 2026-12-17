@@ -3283,18 +3283,18 @@
           <div class="tax-rate-row advanced-only">
             <span class="tax-rate-label">Marginal Tax Rate</span>
             <select id="marginalTaxRateSelect" class="tax-rate-select">
-              <!-- Income ranges deliberately removed (#27): they stated the
-                   pre-2024 brackets and contradicted about.html. The RATES here
-                   are unchanged and still feed every tax calculation — two of
-                   them (19%, 32.5%) are themselves stale and are tracked on #27
-                   for the July 2027 sweep, where they can be checked against a
-                   primary source and corrected together with the ranges. Do not
-                   re-add ranges without fixing the rates in the same pass. -->
-              <option value="0">0%</option>
-              <option value="0.19">19%</option>
-              <option value="0.325">32.5%</option>
-              <option value="0.37" selected>37%</option>
-              <option value="0.45">45%</option>
+              <!-- Rates and ranges are the ATO 2026-27 resident schedule
+                   (ato.gov.au "Tax rates - Australian resident", last updated
+                   13 August 2026); 47% is 45% plus the 2% Medicare levy. Rates
+                   and ranges must always be changed together. The bottom rate
+                   is legislated to fall to 14% from 1 July 2027, so revisit
+                   this select in the July 2027 data sweep. Option values must
+                   match TAX_RATE_OPTIONS in engine.js (smoke check 20). -->
+              <option value="0">0% (up to $18,200)</option>
+              <option value="0.15">15% ($18,201 – $45,000)</option>
+              <option value="0.30">30% ($45,001 – $135,000)</option>
+              <option value="0.37" selected>37% ($135,001 – $190,000)</option>
+              <option value="0.45">45% ($190,001+)</option>
               <option value="0.47">47% (incl. Medicare)</option>
             </select>
           </div>
@@ -4244,7 +4244,7 @@
       var template = rows.querySelector('.property-entry');
       if (!template) return;
       var fields = ['name','purchasePrice','depositPct','loanType','loanTerm','state','interestRate','managementFee','weeklyRent','expectedGrowth','propertyAge','marginalTaxRate','benchmark'];
-      var fallbackTaxRate = state.taxRate || '0.37';
+      var fallbackTaxRate = normaliseTaxRate(state.taxRate) || '0.37';
       var newEntries = state.properties.slice(0, 8).map(function(prop) {
         var clone = template.cloneNode(true);
         clone.classList.remove('selected');
@@ -4253,7 +4253,7 @@
           if (el) {
             if (prop[f] !== undefined) {
               if (el.type === 'checkbox') el.checked = !!prop[f];
-              else el.value = prop[f];
+              else el.value = (f === 'marginalTaxRate') ? normaliseTaxRate(prop[f]) : prop[f];
             } else if (f === 'marginalTaxRate') {
               el.value = fallbackTaxRate;
             } else if (el.type === 'checkbox') {
@@ -4271,7 +4271,7 @@
       rows.innerHTML = '';
       newEntries.forEach(function(entry) { rows.appendChild(entry); });
       var taxSelect = document.getElementById('marginalTaxRateSelect');
-      if (taxSelect && state.taxRate != null) taxSelect.value = state.taxRate;
+      if (taxSelect && state.taxRate != null) taxSelect.value = normaliseTaxRate(state.taxRate);
       var firstEntry = rows.querySelector('.property-entry');
       if (firstEntry) selectEntry(firstEntry);
       updateDeleteButtonState();
@@ -5084,7 +5084,7 @@
         // direction is not even fixed: absorbing profit saves 1.0 x MTR, while
         // the same dollar at sale saves 0.5 x MTR against the pre-2027 component
         // (applyOffsets deducts the pool BEFORE the 50% discount) but
-        // max(MTR, 30%) against the post-2027 one — so at 0.19 the floor makes
+        // max(MTR, 30%) against the post-2027 one — so at 0.15 the floor makes
         // saving it for sale genuinely better, and at 0.37 it does not. An
         // unconditional claim either way is wrong on one arm, the same trap
         // §9's leverage clause and §4's struck "Less" bullet both document.
@@ -6279,7 +6279,7 @@
     const savedTaxRate = localStorage.getItem('truereturn_taxrate');
     if (savedTaxRate) {
       const sel = document.getElementById('marginalTaxRateSelect');
-      if (sel) sel.value = savedTaxRate;
+      if (sel) sel.value = normaliseTaxRate(savedTaxRate);
     }
 
     // Save on change
