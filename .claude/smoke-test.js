@@ -23,8 +23,9 @@ const ABOUT_PATH = path.join(__dirname, '../about.html');
 // that silently shrinks (or stops running its tests at all) fails the check.
 const TESTS_DIR = path.join(__dirname, '../tests');
 const TEST_SUITES = [
-  { label: 'tests/unit.js', file: path.join(TESTS_DIR, 'unit.js'), minTests: 257 },
-  { label: 'tests/engine.test.js', file: path.join(TESTS_DIR, 'engine.test.js'), minTests: 138 }
+  { label: 'tests/unit.js', file: path.join(TESTS_DIR, 'unit.js'), minTests: 251 },
+  { label: 'tests/engine.test.js', file: path.join(TESTS_DIR, 'engine.test.js'), minTests: 138 },
+  { label: 'tests/band.test.js', file: path.join(TESTS_DIR, 'band.test.js'), minTests: 25 }
 ];
 
 // Files in tests/ that are not themselves suites.
@@ -40,7 +41,8 @@ const html = fs.readFileSync(HTML_PATH, 'utf8');
 
 // 1. JS syntax
 try {
-  const match = html.match(/<script>([\s\S]*?)<\/script>\s*<\/body>/);
+  // The app script is the last inline <script>; the <head> theme script must not be swallowed into it.
+  const match = html.match(/<script>((?:(?!<script>)[\s\S])*?)<\/script>\s*<\/body>/);
   if (!match) throw new Error('No <script> block found');
   new Function(match[1]);
   ok('JS syntax valid');
@@ -122,6 +124,16 @@ TEST_SUITES.forEach(suite => {
 // 3. Required fixed IDs
 // Note: expectedGrowth was intentionally removed (moved to per-property data-field)
 const requiredIds = [
+  // Summary band (redesign D, Task 3)
+  'summaryBand', 'bandPill',
+  'bandCard1', 'bandCard1Label', 'bandCard1Value', 'bandCard1Sub',
+  'bandCard2', 'bandCard2Label', 'bandCard2Value', 'bandCard2Sub',
+  'bandCard3', 'bandCard3Label', 'bandCard3Value', 'bandCard3Sub',
+  'bandCard4', 'bandCard4Label', 'bandCard4Value', 'bandCard4Sub',
+  'bandChartPanel', 'bandChartTitle', 'bandChartCanvas', 'bandChartEmpty',
+  'bandShares', 'bandSharesHeading', 'bandSharesHero', 'bandSharesPropertyPct', 'bandSharesPropertyBar',
+  'bandSharesBenchName', 'bandSharesBenchPct', 'bandSharesBenchBar',
+  'bandSharesLeverage', 'bandSharesCaveat', 'bandSharesEmpty',
   'addPropertyBtn', 'themeToggle',
   'breakdownPropertyLabel', 'projectionsPropertyLabel',
   'resTotalUpfront', 'resMonthlyCashFlow',
@@ -1109,6 +1121,178 @@ if (inlineHandlers && inlineHandlers.length > 0) {
     ok('Tax rate select matches engine.js TAX_RATE_OPTIONS (' + values.length + ' options, ' + sched.year
       + ' schedule, valid to ' + sched.validTo + ') and deserializeState migrates saved rates');
   }
+})();
+
+// 21. Theme and fonts (direction D). Daylight is the default in :root; dark is
+//     the override, so the selector and every isDark test must be inverted, the
+//     saved theme must be applied before first paint, and the fonts self-hosted.
+(function () {
+  const problems = [];
+  const ROOT = path.join(__dirname, '..');
+  const PAGES = ['index.html', 'about.html', 'contact.html', 'privacy.html', 'thank-you.html'];
+  PAGES.forEach(name => {
+    const p = m => problems.push(name + ': ' + m);
+    let src;
+    if (name === 'index.html') src = html;
+    else {
+      try { src = fs.readFileSync(path.join(ROOT, name), 'utf8'); }
+      catch (e) { problems.push(name + ' not found'); return; }
+    }
+    // (a) selector inversion
+    if (/\[data-theme="light"\]/.test(src)) p('a [data-theme="light"] selector remains (Daylight is :root now)');
+    if (!/\[data-theme="dark"\]/.test(src)) p('no [data-theme="dark"] override block');
+    // (c) head pre-paint script, before the first stylesheet
+    const headHtml = (src.match(/<head>[\s\S]*?<\/head>/) || [''])[0];
+    const firstStyle = headHtml.search(/<style|<link[^>]+rel=["']stylesheet/);
+    const themeScript = headHtml.search(/<script>[^<]*data-theme[^<]*<\/script>/);
+    if (themeScript === -1) p('no inline <script> in <head> that sets data-theme from the saved theme');
+    else if (firstStyle !== -1 && themeScript > firstStyle) p('the head theme script comes after the first stylesheet (flash of Daylight)');
+    // (e) self-hosted Space Grotesk
+    if (!/@font-face\s*\{[^}]*font-family:\s*'Space Grotesk'[^}]*fonts\/space-grotesk-v1-latin\.woff2/.test(src)) {
+      p("no @font-face for 'Space Grotesk' pointing at fonts/space-grotesk-v1-latin.woff2");
+    }
+    if (/fonts\.googleapis/.test(src) || /fonts\.gstatic/.test(src)) p('references fonts.googleapis / fonts.gstatic (fonts must be self-hosted)');
+    if (/isDark\s*=[^;\n]*['"]light['"]/.test(src)) p('an isDark assignment compares against \'light\' (use === \'dark\')');
+    if (!/:root\s*\{[^}]*--bg-body:\s*#F6F4EE/i.test(src)) p(':root --bg-body is not #F6F4EE');
+    if (!/:root\s*\{[^}]*--accent:\s*#047857/i.test(src)) p(':root --accent is not #047857');
+    if (name !== 'index.html') {
+      if (!/class="wordmark"/.test(src)) p('the header has no single .wordmark span');
+      if (/<span style="color:var\(--text-primary\)">True<\/span>/.test(src)) p('the two-tone True/Return wordmark remains');
+      if (!/=== 'dark'\s*\?\s*'light'\s*:\s*'dark'/.test(src)) p("the theme toggle still tests === 'light'");
+    }
+  });
+  ['space-grotesk-v1-latin.woff2', 'space-grotesk-v1-latin-ext.woff2', 'LICENSE-space-grotesk.txt'].forEach(f => {
+    if (!fs.existsSync(path.join(__dirname, '../fonts', f))) problems.push('fonts/' + f + ' is missing');
+  });
+  if (problems.length === 0) ok('Theme and fonts: Daylight in :root, dark override, head theme script, Space Grotesk self-hosted (all 5 pages)');
+  else problems.forEach(m => fail('Theme and fonts: ' + m));
+})();
+
+// 22. Band never recomputes. renderBand() shows values calculate() already
+//     holds; the shares comparison is the one existing calcBenchmarkLine, with
+//     only the key swapped to 'vas' when no benchmark is picked.
+(function () {
+  function bodyOf(src, startRe) {
+    const m = startRe.exec(src);
+    if (!m) return null;
+    const open = src.indexOf('{', m.index + m[0].length - 1);
+    let depth = 0;
+    for (let i = open; i < src.length; i++) {
+      if (src[i] === '{') depth++;
+      else if (src[i] === '}' && --depth === 0) return src.slice(open, i + 1);
+    }
+    return null;
+  }
+  const noComments = t => t === null ? null : t.replace(/^\s*\/\/.*$/gm, '');
+  const problems = [];
+  const calcBody = noComments(bodyOf(html, /function calculate\s*\([^)]*\)\s*\{/));
+  const bandBody = noComments(bodyOf(html, /function renderBand\s*\([^)]*\)\s*\{/));
+  if (calcBody === null) problems.push('calculate() was not found');
+  else if (!/\brenderBand\s*\(/.test(calcBody)) problems.push('(a) calculate() never calls renderBand(, so the band is not refreshed on every pass');
+  if (bandBody === null) problems.push('(b) function renderBand was not found');
+  else {
+    if (/Math\.pow/.test(bandBody)) problems.push('(b) renderBand contains Math.pow: the band must show captured values, not compute');
+    if (/\bcalc[A-Za-z0-9_]*\s*\(/.test(bandBody)) problems.push('(b) renderBand calls a calc function: the band must show captured values, not compute');
+    if (/parseFloat/.test(bandBody)) problems.push('(b) renderBand uses parseFloat: the band must not parse values back out of the DOM');
+    if (!/bandSharesHero[^\n;]*propertyReturnPct\.toFixed\(1\)\s*\+\s*'%'/.test(bandBody)) {
+      problems.push("(d) renderBand does not write bandSharesHero from propertyReturnPct with .toFixed(1) + '%'");
+    }
+  }
+  if (!/calcBenchmarkLine\(\{[^}]*benchmarkKey:\s*getField\('benchmark'\)\s*\|\|\s*'vas'/.test(html)) {
+    problems.push("(c) no calcBenchmarkLine call passes benchmarkKey: getField('benchmark') || 'vas'");
+  }
+  if (!/roeEl\.textContent\s*=[^;]*\.toFixed\(1\)\s*\+\s*'%'/.test(html)) {
+    problems.push("(d) the projLifeLeverageRoe write no longer uses .toFixed(1) + '%', so the hero comparison is stale");
+  }
+  const chartBody = noComments(bodyOf(html, /function renderBandChart\s*\([^)]*\)\s*\{/));
+  if (chartBody === null) problems.push('(e) function renderBandChart was not found');
+  else {
+    if (!/_bandSeries|buildPropertyDatasets/.test(chartBody)) problems.push('(e) renderBandChart reads neither window._bandSeries nor buildPropertyDatasets output');
+    if (/Math\.pow/.test(chartBody)) problems.push('(e) renderBandChart contains Math.pow: the chart must plot the existing series, not compute one');
+  }
+  if (problems.length === 0) ok('Band never recomputes: renderBand is called from calculate, has no Math.pow / calc call / parseFloat, renderBandChart plots the existing series, default benchmark is vas');
+  else problems.forEach(m => fail('Band never recomputes: ' + m));
+})();
+
+// 23. #23 label grid. At 768px (iPad portrait) the 13-track column grid is
+//     wider than the card can give it, so the header labels spill into each
+//     other. Two things must hold inside @media (min-width: 768px):
+//     (a) .property-table-labels and .property-row declare ONE shared
+//         grid-template-columns (one rule, one selector list), so the labels
+//         stay aligned with the inputs;
+//     (b) the grids sit inside a .property-scroll wrapper that scrolls
+//         horizontally, around a .property-scroll-inner with a min-width, so
+//         the tracks never shrink below their content. Page overflow stays
+//         zero because the scrolling happens inside the card.
+(function () {
+  function blocksOf(src, headRe) {
+    const out = [];
+    const re = new RegExp(headRe.source, 'g');
+    let m;
+    while ((m = re.exec(src))) {
+      const open = src.indexOf('{', m.index + m[0].length - 1);
+      let depth = 0;
+      for (let i = open; i < src.length; i++) {
+        if (src[i] === '{') depth++;
+        else if (src[i] === '}' && --depth === 0) { out.push(src.slice(open + 1, i)); break; }
+      }
+    }
+    return out;
+  }
+  const problems = [];
+  const media = blocksOf(html, /@media\s*\(\s*min-width:\s*768px\s*\)\s*\{/);
+  let shared = null, scroll = null, inner = null;
+  media.forEach(b => {
+    const rules = b.match(/[^{}]+\{[^{}]*\}/g) || [];
+    rules.forEach(r => {
+      const sel = r.slice(0, r.indexOf('{'));
+      const body = r.slice(r.indexOf('{'));
+      if (/\.property-table-labels\b/.test(sel) && /\.property-row\b/.test(sel) && /grid-template-columns:\s*[^;]+;/.test(body)) shared = body;
+      if (/\.property-scroll\s*(,|$)/.test(sel.trim()) && /overflow-x:\s*auto/.test(body)) scroll = body;
+      if (/\.property-scroll-inner\s*(,|$)/.test(sel.trim()) && /min-width:\s*[\d.]+(rem|px)/.test(body)) inner = body;
+    });
+  });
+  if (!shared) problems.push('(a) no rule inside @media (min-width: 768px) gives .property-table-labels and .property-row one shared grid-template-columns');
+  if (!scroll) problems.push('(b) no .property-scroll rule with overflow-x: auto inside @media (min-width: 768px)');
+  if (!inner) problems.push('(b) no .property-scroll-inner rule with a min-width inside @media (min-width: 768px)');
+  const wrap = /<div class="property-scroll">\s*<div class="property-scroll-inner">\s*<div class="property-table-labels">[\s\S]*?<div class="property-rows">/.test(html);
+  if (!wrap) problems.push('(b) .property-table-labels and .property-rows are not both inside .property-scroll > .property-scroll-inner');
+  if (problems.length === 0) ok('#23 label grid: labels and rows share one grid-template-columns, inside a horizontally scrolling wrapper with a min-width');
+  else problems.forEach(m => fail('#23 label grid: ' + m));
+})();
+
+// 24. Old dark-palette colours must not survive in the stylesheet. Direction D
+//     tokens carry every colour; the [data-theme="dark"] block and @media print
+//     are exempt. JS and inline styles are out of scope for this check.
+(function () {
+  const problems = [];
+  const styles = (html.match(/<style[^>]*>[\s\S]*?<\/style>/g) || []).join('\n');
+  function stripBlocks(src, openRe) {
+    let out = '', i = 0, m;
+    openRe.lastIndex = 0;
+    while ((m = openRe.exec(src.slice(i)))) {
+      const start = i + m.index;
+      const open = src.indexOf('{', start);
+      let depth = 0, j = open;
+      for (; j < src.length; j++) {
+        if (src[j] === '{') depth++;
+        else if (src[j] === '}' && --depth === 0) break;
+      }
+      out += src.slice(i, start);
+      i = j + 1;
+      openRe.lastIndex = 0;
+    }
+    return out + src.slice(i);
+  }
+  let css = stripBlocks(styles, /\[data-theme="dark"\]\s*\{/);
+  css = stripBlocks(css, /@media\s+print\s*\{/);
+  const old = /#0B0F19|#111827|#1F2937|#10B981|#EF4444|rgba\(\s*16\s*,\s*185\s*,\s*129|rgba\(\s*239\s*,\s*68\s*,\s*68/gi;
+  css.split('\n').forEach((line, n) => {
+    if (old.test(line)) problems.push('old dark-palette colour in <style>: ' + line.trim().slice(0, 80));
+    old.lastIndex = 0;
+  });
+  if (problems.length === 0) ok('#24 palette: no old dark-palette colours in the stylesheet outside the dark block and @media print');
+  else problems.forEach(m => fail('#24 palette: ' + m));
 })();
 
 // Result

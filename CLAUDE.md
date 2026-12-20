@@ -7,6 +7,9 @@ Vanilla HTML/CSS/JS property investment calculator. No build system, no npm, no 
 - `engine.js` — the pure calculation engine. No DOM access. Loaded by `index.html`
   as a classic script (declarations land in global lexical scope) and `require()`d
   by the Node tests via a `module.exports` guard at the foot of the file.
+- `band.js` — pure presentation helpers for the summary band (text, tint and
+  chart-model formatting). No DOM access; same load/`require()` pattern as
+  `engine.js`, and loaded after it.
 - `about.html`, `contact.html`, `privacy.html`, `thank-you.html` — standalone
   static pages linked from the calculator. They do not load `engine.js`.
 

@@ -3,7 +3,13 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <script>try{if(localStorage.getItem('truereturn-theme')==='dark')document.documentElement.setAttribute('data-theme','dark')}catch(e){}</script>
   <style>
+    /* Space Grotesk (display face), self-hosted; Inter below */
+    /* latin-ext */
+    @font-face { font-family: 'Space Grotesk'; font-style: normal; font-weight: 500 700; font-display: swap; src: url('fonts/space-grotesk-v1-latin-ext.woff2') format('woff2'); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+    /* latin */
+    @font-face { font-family: 'Space Grotesk'; font-style: normal; font-weight: 500 700; font-display: swap; src: url('fonts/space-grotesk-v1-latin.woff2') format('woff2'); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
     /* cyrillic-ext */
     @font-face { font-family: 'Inter'; font-style: normal; font-weight: 400 800; font-display: swap; src: url('fonts/inter-v20-cyrillic-ext.woff2') format('woff2'); unicode-range: U+0460-052F, U+1C80-1C8A, U+20B4, U+2DE0-2DFF, U+A640-A69F, U+FE2E-FE2F; }
     /* cyrillic */
@@ -29,7 +35,7 @@
       --color-primary-200: #A7F3D0;
       --color-primary-300: #6EE7B7;
       --color-primary-400: #34D399;
-      --color-primary-500: #10B981;
+      --color-primary-500: #047857;
       --color-primary-600: #059669;
       --color-primary-700: #047857;
       --color-primary-800: #065F46;
@@ -48,54 +54,70 @@
       --color-secondary-900: #1E3A8A;
 
       /* Semantic */
-      --color-success: #10B981;
-      --color-error: #EF4444;
-      --color-warning: #F59E0B;
-      --color-info: #3B82F6;
+      --color-success: #047857;
+      --color-error: #C2410C;
+      --color-warning: #B45309;
+      --color-info: #2C3E7A;
 
-      /* Surface */
-      --bg-body: #0B0F19;
-      --bg-surface: #111827;
-      --bg-elevated: #1F2937;
-      --bg-input: #0B0F19;
+      /* Surface (Daylight) */
+      --bg-body: #F6F4EE;
+      --bg-surface: #FFFFFF;
+      --bg-elevated: #FBFAF6;
+      --bg-input: #FFFFFF;
 
       /* Text */
-      --text-primary: #F9FAFB;
-      --text-secondary: #9CA3AF;
-      --text-muted: #6B7280;
+      --text-primary: #14171F;
+      --text-secondary: #555B66;
+      --text-muted: #62666F;
 
       /* Borders */
-      --border-default: #1F2937;
-      --border-subtle: #374151;
-      --border-strong: #4B5563;
+      --border-default: #E2DED3;
+      --border-subtle: #D8D3C6;
+      --border-strong: #A8A292;
 
       /* Component */
-      --accent: #10B981;
-      --accent-hover: #059669;
-      --accent-bg: rgba(16, 185, 129, 0.08);
-      --accent-bg-hover: rgba(16, 185, 129, 0.12);
-      --accent-border: rgba(16, 185, 129, 0.20);
-      --focus-ring: rgba(16, 185, 129, 0.25);
-      --positive: #10B981;
-      --negative: #EF4444;
-      --negative-bg: rgba(239, 68, 68, 0.06);
-      --negative-bg-hover: rgba(239, 68, 68, 0.10);
-      --negative-border: rgba(239, 68, 68, 0.6);
-      --warning-border: rgba(245, 158, 11, 0.6);
-      --warning-bg: rgba(245, 158, 11, 0.08);
-      --warning-bg-hover: rgba(245, 158, 11, 0.13);
-      --secondary-bg: rgba(59, 130, 246, 0.06);
+      --accent: #047857;
+      --accent-hover: #14171F;
+      --accent-bg: rgba(4, 120, 87, 0.08);
+      --accent-bg-hover: rgba(4, 120, 87, 0.13);
+      --accent-border: rgba(4, 120, 87, 0.30);
+      --focus-ring: rgba(4, 120, 87, 0.25);
+      --positive: #047857;
+      --negative: #C2410C;
+      --negative-bg: rgba(194, 65, 12, 0.07);
+      --negative-bg-hover: rgba(194, 65, 12, 0.11);
+      --negative-border: rgba(194, 65, 12, 0.50);
+      --warning-border: rgba(180, 120, 0, 0.55);
+      --warning-bg: #FDF0C4;
+      --warning-bg-hover: #FAE7A6;
+      --secondary-bg: #E3E9FF;
 
-      /* Effects */
-      --card-gradient: linear-gradient(145deg, #1F2937, #111827);
-      --card-glow: radial-gradient(circle at top, rgba(255,255,255,0.08), transparent);
-      --shadow-color: rgba(0,0,0,0.5);
+      /* Effects: D uses flat panels, no shadows */
+      --card-gradient: linear-gradient(#FFFFFF, #FFFFFF);
+      --card-glow: linear-gradient(transparent, transparent);
+      --shadow-color: rgba(20,23,31,0.06);
 
-      /* Section borders */
-      --section-border-primary: #065F46;
-      --section-border-secondary: #1E40AF;
-      --section-border-error: #991B1B;
-      --section-border-warning: #92400E;
+      /* Section borders (D tints) */
+      --section-border-primary: #B4DCC8;
+      --section-border-secondary: #C3CDF5;
+      --section-border-error: #F0BDA8;
+      --section-border-warning: #E8D48C;
+
+      /* Direction D: tinted cards (bg / label+subline ink / figure) */
+      --d-blue-bg: #E3E9FF;   --d-blue-ink: #2C3E7A;   --d-blue-fig: #1D3FAF;
+      --d-peach-bg: #FCE4DA;  --d-peach-ink: #7A2E12;  --d-peach-fig: #C2410C;
+      --d-yellow-bg: #FDF0C4; --d-yellow-ink: #5C4300; --d-yellow-fig: #14171F;
+      --d-mint-bg: #D8F1E4;   --d-mint-ink: #0B4D38;   --d-mint-fig: #047857;
+      --d-green-panel: #047857;
+      --d-green-panel-ink: #D1FAE5;
+      --d-green-panel-fig: #FFFFFF;
+      --d-bar-secondary: #86C9AE;
+      --d-gridline: #E7E3DA;
+      --d-pill-bg: #14171F;
+      --d-pill-ink: #FFFFFF;
+
+      /* Type */
+      --font-display: 'Space Grotesk', 'Inter', sans-serif;
 
       /* Transitions */
       --transition-fast: 150ms ease;
@@ -106,42 +128,71 @@
       --radius-md: 12px;
       --radius-lg: 16px;
       --radius-xl: 20px;
-      --graph-color-0: #10B981;
-      --graph-color-1: #3B82F6;
-      --graph-color-2: #F59E0B;
-      --graph-color-3: #EF4444;
+      --radius-card: 22px;
+      --graph-color-0: #047857;
+      --graph-color-1: #1D3FAF;
+      --graph-color-2: #B45309;
+      --graph-color-3: #C2410C;
       --graph-color-4: #8B5CF6;
       --graph-color-5: #06B6D4;
       --graph-color-6: #F97316;
       --graph-color-7: #EC4899;
     }
 
-    [data-theme="light"] {
-      --bg-body: #F3F4F6;
-      --bg-surface: #FFFFFF;
-      --bg-elevated: #F9FAFB;
-      --bg-input: #FFFFFF;
-      --text-primary: #1F2937;
-      --text-secondary: #4B5563;
-      --text-muted: #6B7280;
-      --border-default: #E5E7EB;
-      --border-subtle: #D1D5DB;
-      --border-strong: #9CA3AF;
-      --shadow-color: rgba(0,0,0,0.08);
-      --card-gradient: linear-gradient(145deg, #FFFFFF, #F9FAFB);
-      --card-glow: radial-gradient(circle at top, rgba(0,0,0,0.02), transparent);
-      --section-border-primary: #A7F3D0;
-      --section-border-secondary: #BFDBFE;
-      --section-border-error: #FECACA;
-      --section-border-warning: #FDE68A;
-      --negative-bg: rgba(239, 68, 68, 0.05);
-      --negative-bg-hover: rgba(239, 68, 68, 0.09);
-      --negative-border: rgba(239, 68, 68, 0.5);
-      --warning-border: rgba(245, 158, 11, 0.5);
-      --warning-bg: rgba(245, 158, 11, 0.07);
-      --warning-bg-hover: rgba(245, 158, 11, 0.11);
-      --secondary-bg: rgba(59, 130, 246, 0.05);
-      --accent-border: rgba(16, 185, 129, 0.30);
+
+    /* Dark theme: warm near-black, brightened green, dark tints. Applied when
+       the saved theme is 'dark' (head script sets data-theme before first paint). */
+    [data-theme="dark"] {
+      --bg-body: #14130F;
+      --bg-surface: #1C1A16;
+      --bg-elevated: #25221D;
+      --bg-input: #14130F;
+      --text-primary: #F4F1E8;
+      --text-secondary: #B5B0A3;
+      --text-muted: #9A9588;
+      --border-default: #2E2B25;
+      --border-subtle: #3D3A33;
+      --border-strong: #57534A;
+      --color-success: #34D399;
+      --color-error: #FB923C;
+      --color-warning: #FBBF24;
+      --color-info: #A5B8FF;
+      --accent: #34D399;
+      --accent-hover: #6EE7B7;
+      --accent-bg: rgba(52, 211, 153, 0.10);
+      --accent-bg-hover: rgba(52, 211, 153, 0.16);
+      --accent-border: rgba(52, 211, 153, 0.30);
+      --focus-ring: rgba(52, 211, 153, 0.30);
+      --positive: #34D399;
+      --negative: #FB923C;
+      --negative-bg: rgba(251, 146, 60, 0.09);
+      --negative-bg-hover: rgba(251, 146, 60, 0.14);
+      --negative-border: rgba(251, 146, 60, 0.55);
+      --warning-border: rgba(251, 191, 36, 0.55);
+      --warning-bg: rgba(251, 191, 36, 0.10);
+      --warning-bg-hover: rgba(251, 191, 36, 0.16);
+      --secondary-bg: rgba(165, 184, 255, 0.10);
+      --card-gradient: linear-gradient(#1C1A16, #1C1A16);
+      --shadow-color: rgba(0,0,0,0.5);
+      --section-border-primary: #1F5F48;
+      --section-border-secondary: #2F3D7A;
+      --section-border-error: #7A3A1A;
+      --section-border-warning: #6B5410;
+      --d-blue-bg: #1C2447;   --d-blue-ink: #B9C6FF;   --d-blue-fig: #A5B8FF;
+      --d-peach-bg: #3A1E14;  --d-peach-ink: #F7C4AE;  --d-peach-fig: #FF9A6B;
+      --d-yellow-bg: #3A2F0C; --d-yellow-ink: #F3DC8A; --d-yellow-fig: #F4F1E8;
+      --d-mint-bg: #11332A;   --d-mint-ink: #A7E6C9;   --d-mint-fig: #4ADE9C;
+      --d-green-panel: #0B5A41;
+      --d-green-panel-ink: #D1FAE5;
+      --d-green-panel-fig: #F4F1E8;
+      --d-bar-secondary: #86C9AE;
+      --d-gridline: #2A2721;
+      --d-pill-bg: #F4F1E8;
+      --d-pill-ink: #14130F;
+      --graph-color-0: #34D399;
+      --graph-color-1: #A5B8FF;
+      --graph-color-2: #FBBF24;
+      --graph-color-3: #FB923C;
     }
 
     * {
@@ -161,20 +212,21 @@
       -moz-osx-font-smoothing: grayscale;
     }
 
+    /* Direction D header: the wordmark and tagline sit straight on the cream
+       page, no bar, as in the mockup. */
     header {
-      background: var(--bg-surface);
+      background: transparent;
       color: var(--text-primary);
-      padding: 1.25rem 2rem;
-      border-bottom: 1px solid var(--border-default);
-      box-shadow: 0 1px 2px var(--shadow-color);
+      /* Side padding tracks .content-area (max 1280px, 1.75rem gutters) so the
+         wordmark lines up with the panels below it. */
+      padding: 1.25rem max(1.75rem, calc((100% - 1280px) / 2 + 1.75rem));
       position: relative;
       z-index: 10;
     }
 
     .intro-strip {
-      background: var(--bg-page);
-      padding: 0.875rem 2rem;
-      border-bottom: 1px solid var(--border-default);
+      background: transparent;
+      padding: 0.5rem max(1.75rem, calc((100% - 1280px) / 2 + 1.75rem)) 0.875rem;
     }
 
     .intro-headline {
@@ -185,7 +237,7 @@
     }
 
     .intro-body {
-      font-size: 0.875rem;
+      font-size: 0.84375rem;
       color: var(--text-secondary);
       margin: 0;
       line-height: 1.55;
@@ -202,12 +254,12 @@
 
     .intro-disclaimer {
       font-size: 0.75rem;
-      color: var(--text-secondary);
+      color: var(--d-yellow-ink);
       margin: 0.75rem 0 0;
       font-style: italic;
-      background: rgba(251, 191, 36, 0.10);
-      border-left: 3px solid rgba(251, 191, 36, 0.55);
-      border-radius: 0 4px 4px 0;
+      background: var(--d-yellow-bg);
+      border-left: 3px solid var(--warning-border);
+      border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
       padding: 0.45rem 0.75rem;
     }
     .intro-disclaimer-link {
@@ -224,18 +276,18 @@
       justify-content: space-between;
       gap: 0.75rem;
       font-size: 0.75rem;
-      color: var(--text-secondary);
+      color: var(--d-mint-ink);
       margin: 0.5rem 0 0;
-      background: rgba(16, 185, 129, 0.08);
-      border: 1px solid rgba(16, 185, 129, 0.4);
-      border-radius: 4px;
+      background: var(--d-mint-bg);
+      border: 1px solid var(--section-border-primary);
+      border-radius: var(--radius-sm);
       padding: 0.45rem 0.75rem;
     }
     .reform-banner-dismiss {
       flex: 0 0 auto;
       background: none;
       border: none;
-      color: var(--text-secondary);
+      color: inherit;
       font-size: 1rem;
       line-height: 1;
       cursor: pointer;
@@ -250,6 +302,7 @@
     .reform-banner-dismiss:hover {
       color: var(--text-primary);
     }
+    .reform-banner a { color: inherit; }
 
     @media (max-width: 480px) {
       .intro-strip {
@@ -267,20 +320,34 @@
       justify-content: space-between;
     }
 
+    /* Wordmark and tagline share a baseline row, as in the mockup. */
+    .header-brand {
+      display: flex;
+      align-items: baseline;
+      flex-wrap: wrap;
+      gap: 0.125rem 0.875rem;
+      min-width: 0;
+    }
+
     header h1 {
-      font-size: 1.375rem;
-      font-weight: 800;
-      letter-spacing: -0.5px;
+      font-size: 1.75rem;
+      line-height: 1.15;
       color: var(--accent);
       display: flex;
       align-items: center;
     }
 
+    .wordmark {
+      font-family: var(--font-display);
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--accent);
+    }
+
     header p {
-      color: var(--text-muted);
-      font-size: 0.8125rem;
-      margin-top: 0.125rem;
-      letter-spacing: 0.01em;
+      color: var(--text-secondary);
+      font-size: 0.9375rem;
+      margin: 0;
     }
 
     .theme-toggle {
@@ -290,8 +357,8 @@
       width: 38px;
       height: 38px;
       border-radius: var(--radius-sm);
-      border: 1px solid var(--border-subtle);
-      background: var(--bg-elevated);
+      border: 1px solid var(--border-default);
+      background: var(--bg-surface);
       color: var(--text-secondary);
       cursor: pointer;
       transition: all var(--transition-base);
@@ -301,7 +368,6 @@
       color: var(--accent);
       border-color: var(--accent);
       background: var(--accent-bg);
-      box-shadow: 0 0 0 3px var(--focus-ring);
     }
 
     .theme-toggle svg {
@@ -309,10 +375,10 @@
       height: 18px;
     }
 
-    .theme-icon-moon { display: none; }
-    .theme-icon-sun { display: block; }
-    [data-theme="light"] .theme-icon-moon { display: block; }
-    [data-theme="light"] .theme-icon-sun { display: none; }
+    .theme-icon-moon { display: block; }
+    .theme-icon-sun { display: none; }
+    [data-theme="dark"] .theme-icon-moon { display: none; }
+    [data-theme="dark"] .theme-icon-sun { display: block; }
 
     .header-right {
       display: flex;
@@ -321,7 +387,8 @@
     }
 
     .header-about-link {
-      font-size: 0.8rem;
+      font-size: 0.8125rem;
+      font-weight: 500;
       color: var(--accent);
       text-decoration: none;
       transition: color var(--transition-fast);
@@ -341,8 +408,8 @@
       width: 38px;
       height: 38px;
       border-radius: var(--radius-sm);
-      border: 1px solid var(--border-subtle);
-      background: var(--bg-elevated);
+      border: 1px solid var(--border-default);
+      background: var(--bg-surface);
       color: var(--text-secondary);
       cursor: pointer;
       transition: all var(--transition-base);
@@ -351,7 +418,6 @@
       color: var(--accent);
       border-color: var(--accent);
       background: var(--accent-bg);
-      box-shadow: 0 0 0 3px var(--focus-ring);
     }
 
     /* Layout: sidebar + content */
@@ -455,6 +521,15 @@
       min-height: 60vh;
     }
 
+    /* Grid items default to min-width:auto, so a Chart.js canvas that has been
+       sized to the viewport props the column open and nothing can shrink it
+       again: at 360px that pushed the whole page 18px wider than the screen. */
+    .tab-content > *,
+    .graphs-chart-card,
+    .graphs-chart-container {
+      min-width: 0;
+    }
+
     .tab-placeholder {
       background: var(--bg-elevated);
       border-radius: var(--radius-md);
@@ -511,9 +586,10 @@
       color: var(--text-secondary);
       font-style: italic;
       margin: 1rem 0 0;
-      background: rgba(251, 191, 36, 0.10);
-      border-left: 3px solid rgba(251, 191, 36, 0.55);
-      border-radius: 0 4px 4px 0;
+      background: var(--d-yellow-bg);
+      color: var(--d-yellow-ink);
+      border-left: 3px solid var(--warning-border);
+      border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
       padding: 0.45rem 0.75rem;
     }
 
@@ -686,17 +762,12 @@
 
     .card {
       background: var(--card-gradient);
-      border-radius: var(--radius-lg);
+      border-radius: var(--radius-card);
       padding: 1.75rem;
       border: 1px solid var(--border-default);
       position: relative;
       overflow: hidden;
-      box-shadow: 0 1px 3px var(--shadow-color), 0 4px 12px rgba(0,0,0,0.08);
-      transition: box-shadow var(--transition-base), transform var(--transition-base);
-    }
-
-    .card:hover {
-      box-shadow: 0 2px 8px var(--shadow-color), 0 8px 24px rgba(0,0,0,0.12);
+      box-shadow: none;
     }
 
     .card::before {
@@ -783,7 +854,6 @@
       -moz-appearance: textfield;
       background: var(--bg-input);
       color: var(--text-primary);
-      box-shadow: inset 0 1px 2px var(--shadow-color);
     }
 
     input[type="number"]::-webkit-inner-spin-button,
@@ -798,7 +868,7 @@
     input[type="number"]:focus {
       outline: none;
       border-color: var(--accent);
-      box-shadow: 0 0 0 3px var(--focus-ring), inset 0 1px 2px var(--shadow-color);
+      box-shadow: 0 0 0 3px var(--focus-ring);
       background: var(--bg-input);
     }
 
@@ -819,7 +889,6 @@
       background: var(--bg-input);
       color: var(--text-primary);
       cursor: pointer;
-      box-shadow: inset 0 1px 2px var(--shadow-color);
       -webkit-appearance: none;
       appearance: none;
       padding-right: 2.25rem;
@@ -855,7 +924,7 @@
     select:focus {
       outline: none;
       border-color: var(--accent);
-      box-shadow: 0 0 0 3px var(--focus-ring), inset 0 1px 2px var(--shadow-color);
+      box-shadow: 0 0 0 3px var(--focus-ring);
     }
 
     select option {
@@ -919,7 +988,7 @@
     }
 
     .input-section-header.income-input {
-      color: var(--color-primary-500);
+      color: var(--accent);
       background: var(--accent-bg);
     }
 
@@ -929,6 +998,177 @@
 
     .has-suffix input {
       padding-right: 2.5rem;
+    }
+
+    /* ---- Summary band (redesign D) ---- */
+    .summary-band {
+      grid-column: 1 / -1;
+      display: flex;
+      flex-direction: column;
+      gap: 1.25rem;
+      min-width: 0;
+    }
+    .summary-band [hidden] { display: none !important; }
+    .band-pill-row { display: flex; justify-content: flex-end; }
+    .band-pill {
+      margin: 0;
+      padding: 0.4rem 1rem;
+      border-radius: 999px;
+      background: var(--d-pill-bg);
+      color: var(--d-pill-ink);
+      font-size: 0.875rem;
+      font-weight: 600;
+      line-height: 1.3;
+      max-width: 100%;
+      overflow-wrap: anywhere;
+    }
+    .band-cards {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 1rem;
+    }
+    .band-card {
+      --band-bg: var(--bg-elevated);
+      --band-ink: var(--text-secondary);
+      --band-fig: var(--text-secondary);
+      background: var(--band-bg);
+      color: var(--band-ink);
+      border-radius: var(--radius-card);
+      box-shadow: none;
+      padding: 1.1rem 1.4rem 1.2rem;
+      min-width: 0;
+    }
+    .band-card--blue   { --band-bg: var(--d-blue-bg);   --band-ink: var(--d-blue-ink);   --band-fig: var(--d-blue-fig); }
+    .band-card--peach  { --band-bg: var(--d-peach-bg);  --band-ink: var(--d-peach-ink);  --band-fig: var(--d-peach-fig); }
+    .band-card--yellow { --band-bg: var(--d-yellow-bg); --band-ink: var(--d-yellow-ink); --band-fig: var(--d-yellow-fig); }
+    .band-card--mint   { --band-bg: var(--d-mint-bg);   --band-ink: var(--d-mint-ink);   --band-fig: var(--d-mint-fig); }
+    .band-card--neutral { --band-bg: var(--bg-elevated); --band-ink: var(--text-secondary); --band-fig: var(--text-secondary); }
+    .band-card-label {
+      margin: 0;
+      font-size: 0.8125rem;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--band-ink);
+    }
+    .band-card-value {
+      margin: 0.3rem 0 0.2rem;
+      font-family: var(--font-display);
+      font-size: clamp(1.75rem, 1.2rem + 1.7vw, 3.1rem);
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      line-height: 1.05;
+      font-variant-numeric: tabular-nums;
+      color: var(--band-fig);
+      overflow-wrap: anywhere;
+    }
+    .band-card-value.is-negative { color: var(--negative); }
+    .band-card-sub {
+      margin: 0;
+      font-size: 0.9375rem;
+      line-height: 1.35;
+      color: var(--band-ink);
+    }
+    .band-lower {
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+      min-width: 0;
+    }
+    .band-chart-panel {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-default);
+      border-radius: var(--radius-card);
+      box-shadow: none;
+      padding: 1.25rem 1.5rem 1rem;
+      min-width: 0;
+      flex: 1 1 auto;
+    }
+    .band-panel-title {
+      margin: 0;
+      font-size: clamp(1.25rem, 1.05rem + 0.6vw, 1.75rem);
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+    .band-chart-wrap {
+      position: relative;
+      height: 240px;
+      margin-top: 0.75rem;
+    }
+    .band-chart-empty {
+      margin: 0;
+      padding: 3rem 0;
+      text-align: center;
+      color: var(--text-secondary);
+    }
+    .band-shares {
+      display: flex;
+      flex-direction: column;
+      background: var(--d-green-panel);
+      color: var(--d-green-panel-ink);
+      border-radius: var(--radius-card);
+      box-shadow: none;
+      padding: 1.25rem 1.5rem 1.25rem;
+      min-width: 0;
+    }
+    .band-shares-kicker {
+      margin: 0;
+      font-size: 0.8125rem;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+    .band-shares-lead { margin: 0.6rem 0 0; font-size: 1.0625rem; }
+    .band-shares-hero {
+      font-family: var(--font-display);
+      font-size: clamp(3rem, 2.2rem + 3.4vw, 6rem);
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      line-height: 1;
+      font-variant-numeric: tabular-nums;
+      color: var(--d-green-panel-fig);
+      margin: 0.4rem 0 1rem;
+    }
+    .band-shares-row { margin-top: 0.8rem; }
+    .band-shares-row-head {
+      display: flex;
+      justify-content: space-between;
+      gap: 0.75rem;
+      font-size: 0.9375rem;
+    }
+    .band-shares-row-head span:last-child { font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .band-shares-track {
+      height: 18px;
+      margin-top: 0.4rem;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .band-shares-bar {
+      display: block;
+      height: 100%;
+      border-radius: 999px;
+    }
+    .band-shares-bar--property  { width: 100%; background: var(--d-green-panel-fig); }
+    .band-shares-bar--benchmark { width: 0; background: var(--d-bar-secondary); }
+    .band-shares-leverage,
+    .band-shares-caveat {
+      margin: 0;
+      font-size: 0.8125rem;
+      line-height: 1.4;
+    }
+    .band-shares-leverage { margin-top: auto; padding-top: 1.25rem; }
+    .band-shares-caveat { margin-top: 0.35rem; opacity: 0.85; }
+    .band-shares-empty { margin: 1rem 0 0; font-size: 1rem; }
+
+    @media (min-width: 768px) {
+      .band-cards { grid-template-columns: 1fr 1fr; }
+      .band-chart-wrap { height: 300px; }
+    }
+    @media (min-width: 1024px) {
+      .band-cards { grid-template-columns: repeat(4, 1fr); }
+      .band-lower { flex-direction: row; align-items: stretch; }
+      .band-shares { flex: 0 0 400px; }
+      .band-chart-wrap { height: 340px; }
     }
 
     .costs-highlights-row {
@@ -956,8 +1196,10 @@
     }
 
     .costs-total-value {
-      font-size: 1.1rem;
+      font-family: var(--font-display);
+      font-size: 1.5rem;
       font-weight: 700;
+      letter-spacing: -0.02em;
       color: var(--text-primary);
     }
 
@@ -1015,16 +1257,19 @@
       font-weight: 700;
       padding: 0.3rem 2.2rem 0.3rem 0.75rem;
       border-radius: var(--radius-sm);
-      border: 1px solid var(--accent-border);
-      background: var(--accent-bg);
-      color: var(--accent);
+      border: 1px solid var(--section-border-primary);
+      background: var(--d-mint-bg);
+      color: var(--d-mint-ink);
       cursor: pointer;
       font-family: inherit;
       appearance: none;
       -webkit-appearance: none;
-      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%2310B981' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%23047857' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
       background-repeat: no-repeat;
       background-position: right 0.5rem center;
+    }
+    [data-theme="dark"] .snapshot-year-select {
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%2334D399' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
     }
     .snapshot-year-select:focus {
       outline: none;
@@ -1044,9 +1289,9 @@
       flex-direction: column;
       gap: 0.25rem;
       padding: 0.625rem 0.75rem;
-      background: var(--accent-bg);
-      border: 1px solid var(--accent-border);
-      border-radius: var(--radius-sm);
+      background: var(--d-mint-bg);
+      border: 1px solid transparent;
+      border-radius: var(--radius-md);
     }
 
     .breakdown-kpi-label {
@@ -1054,7 +1299,7 @@
       font-weight: 700;
       text-transform: uppercase;
       letter-spacing: 0.08em;
-      color: var(--text-muted);
+      color: var(--d-mint-ink);
       line-height: 1;
     }
 
@@ -1062,15 +1307,17 @@
       font-size: 1rem;
       font-weight: 700;
       font-variant-numeric: tabular-nums;
-      color: var(--text-primary);
+      color: var(--d-mint-ink);
       line-height: 1.2;
     }
 
-    .breakdown-kpi-value.positive { color: var(--positive); }
-    .breakdown-kpi-value.negative { color: var(--negative); }
+    .breakdown-kpi-value.positive { color: var(--d-mint-ink); }
+    .breakdown-kpi-value.negative { color: var(--d-peach-ink); }
     .breakdown-kpi-tile:has(.breakdown-kpi-value.negative) {
-      background: var(--negative-bg);
-      border-color: var(--negative-border);
+      background: var(--d-peach-bg);
+    }
+    .breakdown-kpi-tile:has(.breakdown-kpi-value.negative) .breakdown-kpi-label {
+      color: var(--d-peach-ink);
     }
 
     .section-header {
@@ -1088,7 +1335,7 @@
     }
 
     .section-header.income {
-      color: var(--color-primary-500);
+      color: var(--accent);
       border-color: var(--section-border-primary);
     }
 
@@ -1098,7 +1345,7 @@
     }
 
     .section-header.monthly {
-      color: var(--color-secondary-500);
+      color: var(--d-blue-ink);
       border-color: var(--section-border-secondary);
     }
 
@@ -1108,7 +1355,7 @@
     }
 
     .section-header.taxbenefit {
-      color: var(--color-primary-500);
+      color: var(--accent);
       border-color: var(--section-border-primary);
     }
 
@@ -1118,7 +1365,7 @@
     }
 
     .section-header.projection {
-      color: var(--color-secondary-500);
+      color: var(--d-blue-ink);
       border-color: var(--section-border-secondary);
     }
 
@@ -1127,9 +1374,9 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      background: var(--bg-elevated);
-      border: 1px solid var(--border-subtle);
-      border-radius: var(--radius-sm);
+      background: var(--d-blue-bg);
+      border: 1px solid transparent;
+      border-radius: var(--radius-md);
       padding: 0.5rem 0.75rem;
       cursor: pointer;
       font-family: inherit;
@@ -1137,17 +1384,17 @@
       font-weight: 700;
       text-transform: uppercase;
       letter-spacing: 0.08em;
-      color: var(--color-secondary-400);
+      color: var(--d-blue-ink);
       margin-bottom: 0.5rem;
-      transition: background var(--transition-fast);
+      transition: border-color var(--transition-fast);
     }
 
     .period-header:hover {
-      background: var(--accent-bg);
+      border-color: var(--d-blue-ink);
     }
 
     .period-header .proj-section-chevron {
-      color: var(--color-secondary-400);
+      color: var(--d-blue-ink);
       flex-shrink: 0;
     }
 
@@ -1185,8 +1432,8 @@
       grid-template-columns: 1fr 1fr 1fr;
       gap: 0;
       background: var(--bg-surface);
-      border: 1px solid var(--border-subtle);
-      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-default);
+      border-radius: var(--radius-md);
       margin-bottom: 0.5rem;
       overflow: hidden;
     }
@@ -1225,7 +1472,7 @@
     .period-headline-value.negative { color: var(--negative); }
 
     .section-header.cashflow {
-      color: var(--color-primary-500);
+      color: var(--accent);
       border-color: var(--section-border-primary);
     }
 
@@ -1245,7 +1492,7 @@
     }
 
     .section-header.stocks {
-      color: var(--color-secondary-500);
+      color: var(--d-blue-ink);
       border-color: var(--section-border-secondary);
     }
 
@@ -1293,7 +1540,7 @@
       font-weight: 700;
       text-transform: uppercase;
       letter-spacing: 0.08em;
-      color: var(--color-secondary-500);
+      color: var(--d-blue-ink);
       border-bottom: 2px solid var(--section-border-secondary);
       padding-top: 1.5rem;
       padding-bottom: 0.625rem;
@@ -1470,8 +1717,17 @@
       transform: translate(-50%, -50%);
     }
 
+    /* Direction D focus ring: one green ring for every keyboard-focused control.
+       Inputs and selects draw their own via :focus above. */
+    button:focus-visible,
+    a:focus-visible,
+    summary:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
     .help-tip:focus-visible {
-      outline: 2px solid var(--accent, #10B981);
+      outline: 2px solid var(--accent);
       outline-offset: 2px;
       border-radius: 50%;
     }
@@ -1640,7 +1896,7 @@
     }
 
     .legend-base::before  { background: var(--accent); }
-    .legend-cons::before  { background: var(--color-secondary-500); }
+    .legend-cons::before  { background: var(--d-blue-fig); }
     .legend-worst::before { background: var(--negative); }
     .legend-invested::before {
       background: none;
@@ -1648,7 +1904,7 @@
     }
 
     .legend-cmp-prop::before   { background: var(--accent); }
-    .legend-cmp-offset::before { background: var(--color-secondary-500); }
+    .legend-cmp-offset::before { background: var(--d-blue-fig); }
     .legend-cmp-stocks::before { background: var(--color-warning); }
 
     .chart-header {
@@ -1684,7 +1940,7 @@
     /* Mismatch warning */
     .mismatch-warning {
       display: none;
-      background: var(--bg-elevated);
+      background: var(--d-yellow-bg);
       border: 1px solid var(--section-border-warning);
       border-left: 3px solid var(--color-warning);
       border-radius: var(--radius-sm);
@@ -1692,7 +1948,7 @@
       margin-bottom: 1.25rem;
       font-size: 0.8125rem;
       font-weight: 500;
-      color: var(--color-warning);
+      color: var(--d-yellow-ink);
       line-height: 1.5;
     }
 
@@ -1873,15 +2129,45 @@
   .property-table-labels,
   .property-row {
     display: grid;
-    /* 13 tracks: num | name | price | rent | deposit | type | term | state | rate | mgmt | growth | age | actions
-       minmax(0, …) is required: without it each grid sizes its fr tracks to its OWN
-       min-content, so the header (long labels) and the row (short inputs) resolve to
-       different widths and drift apart (~28px at 1280px). Pinning the floor to 0 makes
-       both grids resolve identically. The fr shares are then sized to each label's
-       min-content so nothing collides — total is unchanged at 9.05fr. */
-    grid-template-columns: 4.5rem minmax(0, 0.85fr) minmax(0, 1.35fr) minmax(0, 0.85fr) minmax(0, 0.8fr) minmax(0, 0.7fr) minmax(0, 0.7fr) minmax(0, 0.7fr) minmax(0, 0.65fr) minmax(0, 0.65fr) minmax(0, 1.05fr) minmax(0, 0.75fr) 4rem;
     gap: 0 0.5rem;
     align-items: center;
+  }
+
+  /* #23: the 13-track grid applies from 768px up (below that the rows are the
+     flex card view and the labels are hidden). ONE shared template keeps the
+     labels over their inputs. .property-scroll-inner gives it a floor so the
+     tracks never shrink below their own content, and .property-scroll scrolls
+     inside the card instead of letting the labels overlap at 768px.
+     13 tracks: num | name | price | rent | deposit | type | term | state | rate | mgmt | growth | age | actions
+     minmax(0, …) is required: without it each grid sizes its fr tracks to its OWN
+     min-content, so the header (long labels) and the row (short inputs) resolve to
+     different widths and drift apart (~28px at 1280px). Pinning the floor to 0 makes
+     both grids resolve identically. The fr shares are sized to each label's
+     min-content so nothing collides — total is 9.05fr. */
+  @media (min-width: 768px) {
+    /* The padding/negative-margin pair gives .property-entry's own negative
+       margins (selected-row highlight) room inside the scroll box, so the
+       clip does not shave them and they add no scroll length of their own. */
+    .property-scroll {
+      overflow-x: auto;
+      margin: 0 -0.5rem;
+      padding: 0 0.5rem;
+    }
+
+    .property-scroll-inner {
+      min-width: 70rem;
+    }
+
+    /* Right-edge fade while more columns sit off-screen (class set by script). */
+    .property-scroll.has-more {
+      -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 3rem), transparent);
+      mask-image: linear-gradient(to right, #000 calc(100% - 3rem), transparent);
+    }
+
+    .property-table-labels,
+    .property-row {
+      grid-template-columns: 4.5rem minmax(0, 0.85fr) minmax(0, 1.35fr) minmax(0, 0.85fr) minmax(0, 0.8fr) minmax(0, 0.7fr) minmax(0, 0.7fr) minmax(0, 0.7fr) minmax(0, 0.65fr) minmax(0, 0.65fr) minmax(0, 1.05fr) minmax(0, 0.75fr) 4rem;
+    }
   }
 
   body[data-mode="advanced"] .simple-only { display: none !important; }
@@ -1911,16 +2197,16 @@
   .mode-toggle {
     display: flex;
     align-items: center;
-    background: var(--bg-elevated);
-    border: 1px solid var(--border-subtle);
-    border-radius: var(--radius-sm);
+    background: var(--bg-surface);
+    border: 1px solid var(--border-default);
+    border-radius: 999px;
     padding: 2px;
     gap: 2px;
   }
 
   .mode-toggle-btn {
     padding: 0.25rem 0.75rem;
-    border-radius: calc(var(--radius-sm) - 2px);
+    border-radius: 999px;
     border: none;
     background: none;
     font-size: 0.75rem;
@@ -1934,7 +2220,7 @@
 
   .mode-toggle-btn.active {
     background: var(--accent);
-    color: #fff;
+    color: var(--bg-surface);
   }
 
   .mode-toggle-btn:not(.active):hover {
@@ -1942,13 +2228,13 @@
   }
 
   .mode-toggle-btn:focus-visible {
-    outline: none;
-    box-shadow: 0 0 0 3px var(--focus-ring);
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
   }
 
   .property-table-labels {
     margin-bottom: 0.25rem;
-    padding-bottom: 0.25rem;
+    padding-bottom: 0.375rem;
     border-bottom: 1px solid var(--border-default);
   }
 
@@ -1997,7 +2283,27 @@
     padding: 0.18rem 0.4rem;
     font-size: 0.78rem;
     height: 32px;
-    border-radius: 6px;
+    border-radius: 10px;
+  }
+
+  .property-row input[type="text"] {
+    width: 100%;
+    border: 1px solid var(--border-subtle);
+    background: var(--bg-input);
+    color: var(--text-primary);
+    font-family: inherit;
+    font-weight: 500;
+    transition: border-color var(--transition-base), box-shadow var(--transition-base);
+  }
+
+  .property-row input[type="text"]:hover:not(:focus) {
+    border-color: var(--border-strong);
+  }
+
+  .property-row input[type="text"]:focus {
+    outline: none;
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px var(--focus-ring);
   }
 
   .property-row select {
@@ -2253,7 +2559,7 @@
     border-left: 3px solid var(--accent);
   }
   .proj-section--startup .proj-section-header {
-    background: var(--accent-bg);
+    background: var(--d-mint-bg);
   }
   .proj-section--startup .proj-section-header:hover {
     background: var(--accent-bg-hover);
@@ -2265,10 +2571,10 @@
     border-left-color: var(--negative-border);
   }
   .proj-section--cashflow .proj-section-header {
-    background: var(--accent-bg);
+    background: var(--d-mint-bg);
   }
   .proj-section--cashflow.negative .proj-section-header {
-    background: var(--negative-bg);
+    background: var(--d-peach-bg);
   }
   .proj-section--cashflow .proj-section-header:hover {
     background: var(--accent-bg-hover);
@@ -2281,7 +2587,7 @@
     margin-top: 0.5rem;
   }
   .proj-section--tax .proj-section-header {
-    background: var(--warning-bg);
+    background: var(--d-yellow-bg);
   }
   .proj-section--tax .proj-section-header:hover {
     background: var(--warning-bg-hover);
@@ -2311,6 +2617,20 @@
 
   .property-table-header h2 {
     margin-bottom: 0;
+    padding-bottom: 0;
+    border-bottom: none;
+    font-size: 1.25rem;
+  }
+
+  /* Flat D panel: 22px radius, 1px border, no shadow. Scoped to the Properties
+     card; the results modules are restyled with their own tasks. */
+  .card.property-table {
+    border-radius: var(--radius-card);
+    box-shadow: none;
+  }
+
+  .card.property-table:hover {
+    box-shadow: none;
   }
 
   /* Hint line under a module heading. Spacing assumes a module header above,
@@ -2344,11 +2664,11 @@
     gap: 0.375rem;
     background: var(--accent-bg);
     border: 1px solid var(--accent-border);
-    border-radius: var(--radius-sm);
+    border-radius: 999px;
     color: var(--accent);
     font-size: 0.8125rem;
     font-weight: 600;
-    padding: 0.375rem 0.75rem;
+    padding: 0.375rem 0.875rem;
     cursor: pointer;
     font-family: inherit;
     transition: background var(--transition-fast);
@@ -2513,7 +2833,7 @@
     align-items: center;
     gap: 0.35rem;
     padding: 0.35rem 0.65rem;
-    border-radius: var(--radius-sm);
+    border-radius: 999px;
     font-size: 0.75rem;
     font-weight: 500;
     cursor: pointer;
@@ -2521,12 +2841,12 @@
     white-space: nowrap;
   }
   .toolbar-btn--secondary {
-    background: transparent;
-    border: 1px solid var(--border-subtle);
+    background: var(--bg-surface);
+    border: 1px solid var(--border-default);
     color: var(--text-secondary);
   }
   .toolbar-btn--secondary:hover {
-    border-color: var(--border-strong);
+    border-color: var(--text-primary);
     color: var(--text-primary);
   }
   .toolbar-btn--ghost {
@@ -2539,9 +2859,9 @@
     position: absolute;
     top: calc(100% + 4px);
     left: 0;
-    background: var(--bg-elevated);
-    border: 1px solid var(--border-subtle);
-    border-radius: var(--radius-sm);
+    background: var(--bg-surface);
+    border: 1px solid var(--border-default);
+    border-radius: var(--radius-md);
     z-index: 200;
     min-width: 110px;
     box-shadow: 0 4px 12px var(--shadow-color);
@@ -2563,10 +2883,10 @@
     position: fixed;
     bottom: 1.5rem;
     right: 1.5rem;
-    background: var(--accent);
-    color: var(--text-primary);
+    background: var(--d-pill-bg);
+    color: var(--d-pill-ink);
     padding: 0.5rem 1rem;
-    border-radius: var(--radius-sm);
+    border-radius: var(--radius-md);
     font-size: 0.85rem;
     font-weight: 500;
     z-index: 9999;
@@ -2688,6 +3008,13 @@
     }
     .property-table-actions {
       width: 100%;
+    }
+    /* At 360px the mode toggle and the toolbar no longer fit one row. */
+    @media (max-width: 380px) {
+      .property-table-actions,
+      .save-share-toolbar {
+        flex-wrap: wrap;
+      }
     }
 
     .card {
@@ -2896,8 +3223,8 @@
 <body data-mode="simple">
   <header>
     <div class="header-content">
-      <div>
-        <h1><img src="tr-logo.png" alt="TrueReturn logo" style="height:28px;width:auto;vertical-align:middle;margin-right:0.5rem;"><span style="color:var(--text-primary)">True</span>Return</h1>
+      <div class="header-brand">
+        <h1><img src="tr-logo.png" alt="TrueReturn logo" style="height:28px;width:auto;vertical-align:middle;margin-right:0.5rem;"><span class="wordmark">TrueReturn</span></h1>
         <p>The full investment picture</p>
       </div>
       <div class="header-right">
@@ -2976,6 +3303,8 @@
             <input type="file" id="importFileInput" accept=".json" style="display:none">
           </div>
           <p class="module-tip"><svg class="module-tip-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a7 7 0 0 1 7 7c0 2.5-1.3 4.7-3.3 6l-.7.5V18H9v-2.5l-.7-.5A7 7 0 0 1 12 2z"/><path d="M9 21h6"/><path d="M10 18v1"/><path d="M14 18v1"/></svg> Tip: Copy a property to test different scenarios.</p>
+          <div class="property-scroll">
+          <div class="property-scroll-inner">
           <div class="property-table-labels">
             <div class="prop-col-label"></div>
             <div class="prop-col-label">Name <span class="help-tip" data-tip="Label for this property — used in charts and comparisons">?</span></div>
@@ -3099,6 +3428,8 @@
               </div>
             </div>
           </div>
+          </div>
+          </div>
           <div style="display:flex; justify-content:flex-end; margin-top:0.5rem;">
             <button class="add-property-btn" id="addPropertyBtn">
               <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
@@ -3106,6 +3437,55 @@
             </button>
           </div>
         </div>
+
+    <section class="summary-band" id="summaryBand" aria-label="Summary">
+      <div class="band-pill-row"><p class="band-pill" id="bandPill">-</p></div>
+      <div class="band-cards">
+        <div class="band-card band-card--blue" id="bandCard1">
+          <p class="band-card-label" id="bandCard1Label">Cash up front</p>
+          <p class="band-card-value" id="bandCard1Value">-</p>
+          <p class="band-card-sub" id="bandCard1Sub">deposit, stamp duty and fees</p>
+        </div>
+        <div class="band-card band-card--peach" id="bandCard2">
+          <p class="band-card-label" id="bandCard2Label">Weekly cost to hold</p>
+          <p class="band-card-value" id="bandCard2Value">-</p>
+          <p class="band-card-sub" id="bandCard2Sub">after rent, year 1</p>
+        </div>
+        <div class="band-card band-card--yellow" id="bandCard3">
+          <p class="band-card-label" id="bandCard3Label">Cash-flow positive</p>
+          <p class="band-card-value" id="bandCard3Value">-</p>
+          <p class="band-card-sub" id="bandCard3Sub"></p>
+        </div>
+        <div class="band-card band-card--mint" id="bandCard4">
+          <p class="band-card-label" id="bandCard4Label">Total profit, 15 years</p>
+          <p class="band-card-value" id="bandCard4Value">-</p>
+          <p class="band-card-sub" id="bandCard4Sub"></p>
+        </div>
+      </div>
+      <div class="band-lower">
+        <div class="band-chart-panel" id="bandChartPanel">
+          <h2 class="band-panel-title" id="bandChartTitle">Total profit over 15 years</h2>
+          <div class="band-chart-wrap"><canvas id="bandChartCanvas"></canvas></div>
+          <p class="band-chart-empty" id="bandChartEmpty" hidden>Not enough data to draw the curve</p>
+        </div>
+        <div class="band-shares" id="bandShares">
+          <p class="band-shares-kicker" id="bandSharesHeading">Versus shares, 15 years</p>
+          <p class="band-shares-lead">Your cash returned</p>
+          <p class="band-shares-hero" id="bandSharesHero">-</p>
+          <div class="band-shares-row">
+            <div class="band-shares-row-head"><span>Property</span><span id="bandSharesPropertyPct">-</span></div>
+            <div class="band-shares-track"><span class="band-shares-bar band-shares-bar--property" id="bandSharesPropertyBar"></span></div>
+          </div>
+          <div class="band-shares-row">
+            <div class="band-shares-row-head"><span id="bandSharesBenchName">-</span><span id="bandSharesBenchPct">-</span></div>
+            <div class="band-shares-track"><span class="band-shares-bar band-shares-bar--benchmark" id="bandSharesBenchBar"></span></div>
+          </div>
+          <p class="band-shares-leverage" id="bandSharesLeverage"></p>
+          <p class="band-shares-caveat" id="bandSharesCaveat"></p>
+          <p class="band-shares-empty" id="bandSharesEmpty" hidden>Comparison not available for these inputs</p>
+        </div>
+      </div>
+    </section>
 
     <div class="costs-highlights-row">
 
@@ -3894,6 +4274,7 @@
   <div id="globalTooltip" role="tooltip" aria-hidden="true"></div>
 
   <script src="engine.js"></script>
+  <script src="band.js"></script>
   <script>
     // Shared state
     window.TrueReturn = {
@@ -4187,7 +4568,7 @@
       const saved = localStorage.getItem('truereturn-theme');
       if (saved) html.setAttribute('data-theme', saved);
       toggle.addEventListener('click', () => {
-        const next = html.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
+        const next = html.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
         html.setAttribute('data-theme', next);
         localStorage.setItem('truereturn-theme', next);
         if (_chart1) initGraphs();
@@ -4601,8 +4982,8 @@
           var cx = xp(idx);
           var cy = parseFloat(yp(data[idx]));
           svg += '<text x="' + cx + '" y="' + (H - 5) + '" text-anchor="middle" font-size="8" fill="#666">Yr ' + yr + '</text>';
-          svg += '<circle cx="' + cx + '" cy="' + cy + '" r="3" fill="#10B981"/>';
-          svg += '<text x="' + cx + '" y="' + (cy - 6).toFixed(1) + '" text-anchor="middle" font-size="7.5" font-weight="600" fill="#10B981">' + _esc(fmt(data[idx])) + '</text>';
+          svg += '<circle cx="' + cx + '" cy="' + cy + '" r="3" fill="#047857"/>';
+          svg += '<text x="' + cx + '" y="' + (cy - 6).toFixed(1) + '" text-anchor="middle" font-size="7.5" font-weight="600" fill="#047857">' + _esc(fmt(data[idx])) + '</text>';
         });
 
         // Filled area
@@ -4610,19 +4991,19 @@
         for (var i = 1; i < data.length; i++) areaPoints += ' ' + xp(i) + ',' + yp(data[i]);
         var baseline = yp(Math.max(minV, 0));
         areaPoints += ' ' + xp(data.length - 1) + ',' + baseline + ' ' + xp(0) + ',' + baseline;
-        svg += '<polygon points="' + areaPoints + '" fill="rgba(16,185,129,0.12)" stroke="none"/>';
+        svg += '<polygon points="' + areaPoints + '" fill="rgba(4,120,87,0.12)" stroke="none"/>';
 
         // Line
         var linePoints = xp(0) + ',' + yp(data[0]);
         for (var i = 1; i < data.length; i++) linePoints += ' ' + xp(i) + ',' + yp(data[i]);
-        svg += '<polyline points="' + linePoints + '" fill="none" stroke="#10B981" stroke-width="2" stroke-linejoin="round"/>';
+        svg += '<polyline points="' + linePoints + '" fill="none" stroke="#047857" stroke-width="2" stroke-linejoin="round"/>';
 
         // Milestone dots and labels drawn on top of line
         [5, 10, 15].forEach(function(yr) {
           var idx = yr - 1;
           var cx = xp(idx);
           var cy = parseFloat(yp(data[idx]));
-          svg += '<circle cx="' + cx + '" cy="' + cy + '" r="3" fill="#10B981"/>';
+          svg += '<circle cx="' + cx + '" cy="' + cy + '" r="3" fill="#047857"/>';
         });
 
         svg += '</svg>';
@@ -4634,8 +5015,8 @@
 
     function _buildPdfHtml(summaryRows, propertyPages) {
       var date = new Date().toLocaleDateString('en-AU', { day: 'numeric', month: 'long', year: 'numeric' });
-      var headerHtml = '<div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:8pt;border-bottom:2px solid #10B981;padding-bottom:5pt">'
-        + '<span style="font-size:13pt;font-weight:700;color:#10B981">TrueReturn</span>'
+      var headerHtml = '<div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:8pt;border-bottom:2px solid #047857;padding-bottom:5pt">'
+        + '<span style="font-size:13pt;font-weight:700;color:#047857">TrueReturn</span>'
         + '<span style="font-size:8pt;color:#666">' + date + '</span>'
         + '</div>';
 
@@ -4668,7 +5049,7 @@
         }
         function section(title, rows) {
           return '<div class="pdf-section" style="margin-bottom:12pt">'
-            + '<div style="font-size:8.5pt;font-weight:600;margin-bottom:2pt;color:#10B981;border-bottom:1px solid #ddd;padding-bottom:2pt">' + _esc(title) + '</div>'
+            + '<div style="font-size:8.5pt;font-weight:600;margin-bottom:2pt;color:#047857;border-bottom:1px solid #ddd;padding-bottom:2pt">' + _esc(title) + '</div>'
             + '<table style="width:100%;border-collapse:collapse">' + rows + '</table>'
             + '</div>';
         }
@@ -4685,7 +5066,7 @@
                  + '</tr>';
           }
           return '<div class="pdf-section" style="margin-bottom:12pt">'
-            + '<div style="font-size:8.5pt;font-weight:600;margin-bottom:2pt;color:#10B981;border-bottom:1px solid #ddd;padding-bottom:2pt">Projections</div>'
+            + '<div style="font-size:8.5pt;font-weight:600;margin-bottom:2pt;color:#047857;border-bottom:1px solid #ddd;padding-bottom:2pt">Projections</div>'
             + '<table style="width:100%;border-collapse:collapse">'
             + '<thead><tr style="background:#f3f4f6">'
             + '<th style="padding:1.5pt 3pt;text-align:left;font-size:8.5pt">Metric</th>'
@@ -4752,7 +5133,7 @@
         ) + '<p style="font-size:7pt;color:#888;margin:-8pt 0 0 0;font-style:italic">Note: Est. Tax Benefit is not included in Annual Cash Flow as it depends heavily on your individual tax situation.</p>';
         var projHtml = projTable(p.p5, p.p10, p.p15);
         var chartHtml = p.chartSvg
-          ? '<div class="pdf-section" style="page-break-inside:avoid;break-inside:avoid;margin-top:16pt"><div style="font-size:8.5pt;font-weight:600;margin-bottom:6pt;color:#10B981;border-bottom:1px solid #ddd;padding-bottom:2pt">Profit Over Time</div>'
+          ? '<div class="pdf-section" style="page-break-inside:avoid;break-inside:avoid;margin-top:16pt"><div style="font-size:8.5pt;font-weight:600;margin-bottom:6pt;color:#047857;border-bottom:1px solid #ddd;padding-bottom:2pt">Profit Over Time</div>'
             + '<div style="padding:0 16pt"><div style="width:90%">' + p.chartSvg + '</div></div></div>'
           : '';
         return '<div class="pdf-page">' + headerHtml
@@ -4866,7 +5247,8 @@
       document.getElementById('resConveyancing').textContent = formatCurrency(conveyancing);
       document.getElementById('resBuildingPest').textContent = formatCurrency(BUILDING_PEST);
       document.getElementById('resLoanEstablishment').textContent = formatCurrency(LOAN_ESTABLISHMENT);
-      document.getElementById('resTotalUpfront').textContent = formatCurrency(totalUpfront);
+      const upfrontText = formatCurrency(totalUpfront);
+      document.getElementById('resTotalUpfront').textContent = upfrontText;
 
       // Tax Benefit (annualInterestOnly also used in Cash Flow block below)
       const marginalTaxRate = document.body.dataset.mode === 'simple'
@@ -5154,6 +5536,10 @@
       // ANY shown period actually routes through the dual-era/best-of regimes.
       let anyDualEra = false;
       let anyMinTaxBound = false;
+      // Summary band: values captured from the 15-year pass, shown again by
+      // renderBand(). Nothing here is recomputed for the band.
+      let bandTotalProfitText = '', bandTotalProfitNegative = false;
+      let bandGrowthPctText = '', bandPropReturn = null, bandBenchArgs = null;
       [{years: 5, prefix: 'proj5'}, {years: 10, prefix: 'proj10'}, {years: 15, prefix: 'projLife'}].forEach(({years, prefix}) => {
         const futureValue = purchasePrice * Math.pow(1 + expectedGrowth, years);
         const capitalGrowth = futureValue - purchasePrice;
@@ -5507,7 +5893,22 @@
         }
 
         const tpEl = document.getElementById(`${prefix}TotalProfit`);
-        tpEl.textContent = formatCurrency(totalProfit);
+        const tpText = formatCurrency(totalProfit);
+        tpEl.textContent = tpText;
+        if (prefix === 'projLife') {
+          bandTotalProfitText = tpText;
+          bandTotalProfitNegative = totalProfit < 0;
+          bandPropReturn = annualisedReturn;
+          // The growth input, formatted as the "At the 6.0% ..." line does.
+          // Not tied to the leverage line, which hides on a cash purchase.
+          bandGrowthPctText = (expectedGrowth * 100).toFixed(1) + '%';
+          bandBenchArgs = {
+            depositCashInvested: totalUpfront,
+            contractDate, years, purchasePrice,
+            marginalRate: marginalTaxRate,
+            annualisedReturn,
+          };
+        }
         tpEl.className = 'line-value ' + (totalProfit >= 0 ? 'positive' : 'negative');
 
         const rocEl = document.getElementById(`${prefix}ReturnOnCash`);
@@ -5698,13 +6099,16 @@
 
       // 1. Weekly cost to hold (or surplus)
       const weeklyHoldingCost = snCashFlow / 52;
+      let weeklyText = '-', weeklyLabelText = 'Weekly cost to hold';
       const hlWeeklyCostEl = document.getElementById('hlWeeklyCost');
       const hlWeeklyCostLabelEl = document.getElementById('hlWeeklyCostLabel');
       if (hlWeeklyCostEl) {
         const isPositive = weeklyHoldingCost >= 0;
-        hlWeeklyCostEl.textContent = (isPositive ? '+' : '') + formatCurrency(Math.abs(weeklyHoldingCost)) + '/wk';
+        weeklyText = (isPositive ? '+' : '') + formatCurrency(Math.abs(weeklyHoldingCost)) + '/wk';
+        weeklyLabelText = isPositive ? 'Weekly surplus' : 'Weekly cost to hold';
+        hlWeeklyCostEl.textContent = weeklyText;
         hlWeeklyCostEl.className = 'highlight-value ' + (isPositive ? 'positive' : 'negative');
-        if (hlWeeklyCostLabelEl) hlWeeklyCostLabelEl.textContent = isPositive ? 'Weekly surplus' : 'Weekly cost to hold';
+        if (hlWeeklyCostLabelEl) hlWeeklyCostLabelEl.textContent = weeklyLabelText;
       }
 
       // 2. Cash flow positive from Year X
@@ -5725,8 +6129,9 @@
         }
       }
       var hlCFYearEl = document.getElementById('hlCashFlowYear');
+      const cfYearText = cfPositiveYear === 0 ? 'Now' : cfPositiveYear !== null ? 'Year ' + cfPositiveYear : 'Not within 30 yrs';
       if (hlCFYearEl) {
-        hlCFYearEl.textContent = cfPositiveYear === 0 ? 'Now' : cfPositiveYear !== null ? 'Year ' + cfPositiveYear : 'Not within 30 yrs';
+        hlCFYearEl.textContent = cfYearText;
       }
 
       // 3. Usable equity at 5 years
@@ -5758,7 +6163,39 @@
         }
       }
       var hlBEEl = document.getElementById('hlBreakEven');
-      if (hlBEEl) hlBEEl.textContent = breakEvenYear !== null ? 'Year ' + breakEvenYear : 'Not within 30 yrs';
+      const breakEvenText = breakEvenYear !== null ? 'Year ' + breakEvenYear : 'Not within 30 yrs';
+      if (hlBEEl) hlBEEl.textContent = breakEvenText;
+
+      // --- Summary band: a second look at figures already held above ---
+      // The shares comparison is the same calcBenchmarkLine the projections
+      // use, with only the key swapped to 'vas' when no benchmark is picked.
+      // That default affects the band alone; the projection lines above stay
+      // hidden until the user picks a benchmark.
+      const bandBench = bandBenchArgs
+        ? calcBenchmarkLine({ ...bandBenchArgs, benchmarkKey: getField('benchmark') || 'vas' })
+        : { show: false };
+      renderBand({
+        pill: {
+          name: entry ? getEntryLabel(entry) : '',
+          purchasePrice, weeklyRent, state,
+        },
+        upfrontText,
+        snapshotYear,
+        weeklyLabelText,
+        weeklyText,
+        cfYearText,
+        cfPositiveYear,
+        breakEvenYear,
+        breakEvenText,
+        totalProfit15Text: bandTotalProfitText,
+        totalProfit15Negative: bandTotalProfitNegative,
+        growthPctText: bandGrowthPctText,
+        propertyReturnPct: bandPropReturn,
+        bench: bandBench,
+        leverageShown: !!(bandBench.show && bandBench.leverageIsMaterial),
+        leverageText: (bandBench.show && bandBench.leverageIsMaterial)
+          ? bandBench.leverageMultiple.toFixed(1) + '×' : '',
+      });
 
       if (!_xlsxExporting) renderGraphs();
       if (!_xlsxExporting) {
@@ -5767,7 +6204,9 @@
       }
     }
 
-    const GRAPH_COLORS = ['#10B981','#3B82F6','#F59E0B','#EF4444','#8B5CF6','#06B6D4','#F97316','#EC4899'];
+    // Chart series colours come from the --graph-color-N tokens so they follow the theme.
+    function cssVar(name) { return getComputedStyle(document.documentElement).getPropertyValue(name).trim(); }
+    function graphColors() { return [0,1,2,3,4,5,6,7].map(function (i) { return cssVar('--graph-color-' + i); }); }
     const GRAPH_YEARS = 15;
     const SVG_EYE_OPEN = '<svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>';
     const SVG_EYE_OFF  = '<svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>';
@@ -6118,7 +6557,8 @@
 
         const nameEl = entry.querySelector('[data-field="name"]');
         const label = nameEl && nameEl.value ? nameEl.value : ('Property ' + (idx + 1));
-        const color = GRAPH_COLORS[idx % GRAPH_COLORS.length];
+        const palette = graphColors();
+        const color = palette[idx % palette.length];
 
         datasets.push({
           label,
@@ -6137,12 +6577,12 @@
       return { datasets, labels };
     }
 
-    function buildChartOptions(metric, isDark) {
-      const gridColor = isDark ? 'rgba(255,255,255,0.07)' : 'rgba(0,0,0,0.07)';
-      const tickColor = isDark ? '#9CA3AF' : '#6B7280';
-      const tooltipBg = isDark ? '#1F2937' : '#FFFFFF';
-      const tooltipBorder = isDark ? '#374151' : '#E5E7EB';
-      const tooltipText = isDark ? '#F9FAFB' : '#1F2937';
+    function buildChartOptions(metric) {
+      const gridColor = cssVar('--d-gridline');
+      const tickColor = cssVar('--text-muted');
+      const tooltipBg = cssVar('--bg-surface');
+      const tooltipBorder = cssVar('--border-default');
+      const tooltipText = cssVar('--text-primary');
       const isCurrency = metric === 'value' || metric === 'equity' || metric === 'cumulativeCashFlow' || metric === 'totalProfit';
 
       const options = {
@@ -6226,9 +6666,65 @@
       });
     }
 
-    function initGraphs() {
-      const isDark = document.documentElement.getAttribute('data-theme') !== 'light';
+    // Writes the summary band from the model calculate() hands it. It only
+    // shows what it is given: every figure and string arrives already made.
+    function renderBand(m) {
+      // The band chart reads the break-even and cash-flow years from here.
+      window._bandModel = m;
+      const $ = id => document.getElementById(id);
+      const setText = (id, t) => { const el = $(id); if (el) el.textContent = t; };
+      const setCard = (n, tint, valueText, isNegative) => {
+        const empty = bandCardState(valueText) === 'empty';
+        const card = $('bandCard' + n);
+        if (card) card.className = 'band-card band-card--' + (empty ? 'neutral' : tint);
+        const v = $('bandCard' + n + 'Value');
+        if (v) {
+          v.textContent = empty ? '-' : valueText;
+          v.classList.toggle('is-negative', !empty && !!isNegative);
+        }
+        return empty;
+      };
 
+      setText('bandPill', bandPillText(m.pill));
+
+      setCard(1, 'blue', m.upfrontText);
+
+      setText('bandCard2Label', m.weeklyLabelText);
+      setCard(2, bandWeeklyTint(m.weeklyText), m.weeklyText);
+      setText('bandCard2Sub', bandWeeklySubline(m.snapshotYear));
+
+      const cf3Empty = setCard(3, 'yellow', m.cfYearText);
+      setText('bandCard3Sub', cf3Empty ? '' : bandBreakEvenSubline(m.breakEvenYear, m.breakEvenText));
+
+      const c4Empty = setCard(4, 'mint', m.totalProfit15Text, m.totalProfit15Negative);
+      setText('bandCard4Sub', (c4Empty || !m.growthPctText) ? '' : bandGrowthSubline(m.growthPctText));
+
+      const b = m.bench;
+      const usable = !!(b && b.show) && Number.isFinite(m.propertyReturnPct);
+      ['bandSharesHero', 'bandSharesLeverage', 'bandSharesCaveat'].forEach(id => { const el = $(id); if (el) el.hidden = !usable; });
+      document.querySelectorAll('#bandShares .band-shares-row').forEach(el => { el.hidden = !usable; });
+      const emptyMsg = $('bandSharesEmpty');
+      if (emptyMsg) emptyMsg.hidden = usable;
+      if (!usable) {
+        setText('bandSharesHero', '-');
+        return;
+      }
+      setText('bandSharesHero', m.propertyReturnPct.toFixed(1) + '%');
+      setText('bandSharesPropertyPct', m.propertyReturnPct.toFixed(1) + '% a year');
+      setText('bandSharesHeading', bandSharesHeading(b.shortLabel));
+      setText('bandSharesBenchName', bandBenchRowName(b.shortLabel));
+      setText('bandSharesBenchPct', b.benchmarkRoePct.toFixed(1) + '% a year');
+      const w = bandBarWidths(m.propertyReturnPct, b.benchmarkRoePct);
+      $('bandSharesPropertyBar').style.width = w.property + '%';
+      $('bandSharesBenchBar').style.width = w.benchmark + '%';
+      setText('bandSharesLeverage', m.leverageShown
+        ? bandLeverageLine(m.leverageText, b.shortLabel) : '');
+      const levEl = $('bandSharesLeverage');
+      if (levEl) levEl.hidden = !m.leverageShown;
+      setText('bandSharesCaveat', bandBenchCaveat(b.shortLabel, b.asAtLabel));
+    }
+
+    function initGraphs() {
       const _hiddenState = {};
       if (_chart1) {
         _chart1.data.datasets.forEach(function(ds, i) {
@@ -6238,6 +6734,10 @@
 
       const built1 = buildPropertyDatasets('totalProfit');
       const datasets1 = [...built1.datasets];
+      // The selected property's total-profit series, for the band chart.
+      const selIdx = Array.from(document.querySelectorAll('.property-entry'))
+        .indexOf(getSelectedEntry());
+      window._bandSeries = (built1.datasets[selIdx] && built1.datasets[selIdx].data) || [];
 
       if (_chart1) { _chart1.destroy(); _chart1 = null; }
 
@@ -6245,7 +6745,7 @@
         if (datasets1[i]) datasets1[i].hidden = true;
       });
 
-      const options1 = buildChartOptions('totalProfit', isDark);
+      const options1 = buildChartOptions('totalProfit');
 
       const ctx1 = document.getElementById('graphsChart1').getContext('2d');
       _chart1 = new Chart(ctx1, {
@@ -6266,7 +6766,204 @@
           if (eye) eye.innerHTML = SVG_EYE_OFF;
         }
       });
+
+      // _bandSeries (above) and _bandModel (set by renderBand earlier in the
+      // same calculate() pass) are both current here.
+      renderBandChart();
     }
+
+    // The summary band's total-profit curve for the selected property. Plots
+    // window._bandSeries (the buildPropertyDatasets('totalProfit') series) and
+    // takes the marker years from window._bandModel; computes nothing itself.
+    let _bandChart = null;
+    function renderBandChart() {
+      if (typeof Chart === 'undefined') return;
+      const canvas = document.getElementById('bandChartCanvas');
+      if (!canvas) return;
+      if (_bandChart) { _bandChart.destroy(); _bandChart = null; }
+
+      const bm = window._bandModel || {};
+      const model = bandChartModel(window._bandSeries, bm.breakEvenYear, bm.cfPositiveYear);
+      const titleEl = document.getElementById('bandChartTitle');
+      if (titleEl) titleEl.textContent = model.title;
+      const emptyEl = document.getElementById('bandChartEmpty');
+      const hasData = model.points.length > 0;
+      canvas.parentNode.hidden = !hasData;
+      if (emptyEl) emptyEl.hidden = hasData;
+      if (!hasData) return;
+      canvas.setAttribute('role', 'img');
+      canvas.setAttribute('aria-label', 'Total profit by year; ' +
+        bandAbbrev(model.points[model.points.length - 1].value) + ' after ' + model.lastYear + ' years');
+
+      const css = getComputedStyle(document.documentElement);
+      const v = name => css.getPropertyValue(name).trim();
+      const accent = v('--accent'), grid = v('--d-gridline'), text = v('--text-secondary');
+      const strong = v('--text-primary'), surface = v('--bg-surface');
+      const displayFont = (v('--font-display').split(',')[0] || 'Space Grotesk').replace(/['"]/g, '').trim();
+      const bodyFont = (getComputedStyle(document.body).fontFamily || 'sans-serif');
+      const hex = accent.charAt(0) === '#' && accent.length === 7;
+      const rgb = hex ? [1, 3, 5].map(i => parseInt(accent.substr(i, 2), 16)).join(',') : '4,120,87';
+
+      const lastPt = model.points[model.points.length - 1];
+      const valueAt = yr => { const p = model.points.find(q => q.year === yr); return p ? p.value : null; };
+
+      // Label sizes step down with the chart area's width: [ticks/markers, end figure].
+      const bandSizes = areaW => areaW >= 700 ? [17, 26] : areaW >= 450 ? [14, 20] : [12, 16];
+      const boxesOverlap = (p, q) => p.x0 < q.x1 && q.x0 < p.x1 && p.y0 < q.y1 && q.y0 < p.y1;
+
+      const markers = {
+        id: 'bandMarkers',
+        afterDatasetsDraw(chart) {
+          const c = chart.ctx, xs = chart.scales.x, ys = chart.scales.y, area = chart.chartArea;
+          const sz = bandSizes(area.right - area.left), fs = sz[0], endFs = sz[1];
+          const endFont = '700 ' + endFs + 'px "' + displayFont + '", sans-serif';
+          c.save();
+          c.textBaseline = 'middle';
+          let cfLine = null, cfBox = null, cfLabelPos = null;
+          // Cash-flow-positive: dashed vertical line and label to its left.
+          if (model.cfPositive !== null) {
+            const x = xs.getPixelForValue(model.cfPositive);
+            cfLine = x;
+            c.strokeStyle = text; c.lineWidth = 2; c.setLineDash([5, 5]);
+            c.beginPath(); c.moveTo(x, area.top); c.lineTo(x, area.bottom); c.stroke();
+            c.setLineDash([]);
+            c.font = '600 ' + fs + 'px ' + bodyFont;
+            const cfW = c.measureText('Cash-flow positive').width;
+            const leftSide = x - 8 - cfW >= area.left;
+            cfLabelPos = { x: leftSide ? x - 8 : x + 8, align: leftSide ? 'right' : 'left', w: cfW };
+          }
+          // End point geometry (drawn after the labels are placed).
+          const ex = xs.getPixelForValue(lastPt.year), ey = ys.getPixelForValue(lastPt.value);
+          c.font = endFont;
+          const endText = bandAbbrev(lastPt.value), endW = c.measureText(endText).width;
+          const endBox = dy => ({ x0: ex + 6 - endW, x1: ex + 6, y0: ey + dy - endFs / 2, y1: ey + dy + endFs / 2 });
+          let endDy = -endFs;
+          if (cfLabelPos) {
+            const cfBoxAt = y => ({
+              x0: cfLabelPos.align === 'right' ? cfLabelPos.x - cfLabelPos.w : cfLabelPos.x,
+              x1: cfLabelPos.align === 'right' ? cfLabelPos.x : cfLabelPos.x + cfLabelPos.w,
+              y0: y - fs / 2, y1: y + fs / 2
+            });
+            let cfY = area.top + 12;
+            cfBox = cfBoxAt(cfY);
+            if (boxesOverlap(cfBox, endBox(endDy))) {
+              endDy = endFs;
+              if (boxesOverlap(cfBox, endBox(endDy))) { cfY = area.bottom - fs / 2 - 4; cfBox = cfBoxAt(cfY); }
+            }
+            c.fillStyle = strong; c.font = '600 ' + fs + 'px ' + bodyFont;
+            c.textAlign = cfLabelPos.align; c.fillText('Cash-flow positive', cfLabelPos.x, cfY);
+          }
+          // Break-even: hollow circle and label, kept clear of the dashed line.
+          if (model.breakEven !== null) {
+            const bv = valueAt(model.breakEven);
+            if (bv !== null) {
+              const x = xs.getPixelForValue(model.breakEven), y = ys.getPixelForValue(bv);
+              c.beginPath(); c.arc(x, y, 7, 0, Math.PI * 2);
+              c.fillStyle = surface; c.fill();
+              c.lineWidth = 5; c.strokeStyle = accent; c.stroke();
+              c.fillStyle = strong; c.font = '600 ' + fs + 'px ' + bodyFont;
+              const beLabel = 'Break-even, year ' + model.breakEven;
+              const beW = c.measureText(beLabel).width;
+              const off = fs + 11;
+              const tries = [['right', off], ['left', off], ['right', -off], ['left', -off]];
+              let pick = null;
+              for (let i = 0; i < tries.length && !pick; i++) {
+                const right = tries[i][0] === 'right';
+                const x0 = right ? x + 6 : x - 6 - beW, x1 = x0 + beW;
+                const inside = x0 >= area.left && x1 <= area.right;
+                const crosses = cfLine !== null && cfLine > x0 - 4 && cfLine < x1 + 4;
+                if (inside && !crosses) pick = tries[i];
+              }
+              if (!pick) pick = tries[0];
+              c.textAlign = pick[0] === 'right' ? 'left' : 'right';
+              c.fillText(beLabel, pick[0] === 'right' ? x + 6 : x - 6, y + pick[1]);
+            }
+          }
+          // End point: filled dot and abbreviated figure.
+          c.beginPath(); c.arc(ex, ey, 9, 0, Math.PI * 2);
+          c.fillStyle = accent; c.fill();
+          c.fillStyle = accent; c.font = endFont;
+          c.textAlign = 'right';
+          c.fillText(endText, ex + 6, ey + endDy);
+          c.restore();
+        }
+      };
+
+      // Axis range from the plotted points: room under the lowest value (or $0)
+      // and above the highest, for the end label. Picks the axis only.
+      const vals = model.points.map(p => p.value);
+      const dataMin = Math.min.apply(null, vals), dataMax = Math.max.apply(null, vals);
+      const span = (dataMax - Math.min(0, dataMin)) || 1;
+      const yMin = Math.min(0, dataMin) - span * 0.08, yMax = dataMax + span * 0.12;
+      const tickFont = ctx => ({ size: bandSizes(ctx.chart.width - 90)[0] });
+
+      _bandChart = new Chart(canvas.getContext('2d'), {
+        type: 'line',
+        data: {
+          datasets: [{
+            data: model.points.map(p => ({ x: p.year, y: p.value })),
+            borderColor: accent,
+            borderWidth: 6,
+            borderJoinStyle: 'round',
+            borderCapStyle: 'round',
+            tension: 0.3,
+            pointRadius: 0,
+            pointHoverRadius: 0,
+            fill: 'origin',
+            backgroundColor: function(ctx) {
+              const a = ctx.chart.chartArea;
+              if (!a) return 'rgba(' + rgb + ',0.1)';
+              const g = ctx.chart.ctx.createLinearGradient(0, a.top, 0, a.bottom);
+              g.addColorStop(0, 'rgba(' + rgb + ',0.28)');
+              g.addColorStop(1, 'rgba(' + rgb + ',0)');
+              return g;
+            }
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          animation: false,
+          layout: { padding: { top: 36, right: 24 } },
+          interaction: { mode: null },
+          plugins: { legend: { display: false }, tooltip: { enabled: false } },
+          scales: {
+            x: {
+              type: 'linear', min: 0, max: 15,
+              grid: { display: false },
+              border: { display: false },
+              ticks: {
+                color: text, font: tickFont, stepSize: 1, autoSkip: false, maxRotation: 0,
+                callback: val => [1, 5, 10, 15].indexOf(val) >= 0 ? 'Yr ' + val : ''
+              }
+            },
+            y: {
+              min: yMin, max: yMax,
+              grid: {
+                color: grid,
+                lineWidth: ctx => ctx.tick && ctx.tick.value === 0 ? 2 : 1
+              },
+              border: { display: false },
+              ticks: { color: text, font: tickFont, maxTicksLimit: 7, callback: val => bandAbbrev(val) }
+            }
+          }
+        },
+        plugins: [markers]
+      });
+    }
+
+    // Right-edge fade on the Properties table while it can scroll further.
+    function updatePropertyScrollCue() {
+      const el = document.querySelector('.property-scroll');
+      if (!el) return;
+      el.classList.toggle('has-more', el.scrollLeft + el.clientWidth < el.scrollWidth - 1);
+    }
+    (function() {
+      const el = document.querySelector('.property-scroll');
+      if (el) el.addEventListener('scroll', updatePropertyScrollCue, { passive: true });
+      window.addEventListener('resize', updatePropertyScrollCue);
+      updatePropertyScrollCue();
+    })();
 
     function renderGraphs() {
       if (!_chart1) return;

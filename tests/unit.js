@@ -401,8 +401,8 @@ test('NT: top band (> 5000000)', () => {
 //   NOT testable here. Both reach into the DOM (getElementById, querySelectorAll)
 //   and construct Chart.js instances. DOM- and library-dependent.
 //
-// buildChartOptions(metric, isDark)
-//   STRUCTURALLY PURE — both arguments are primitives. Returns a plain
+// buildChartOptions(metric)
+//   STRUCTURALLY PURE — the argument is a primitive. Returns a plain
 //   configuration object. The only non-primitive dependency is formatCurrency,
 //   which is already inlined above. Testable without any DOM. Copied verbatim below.
 
@@ -412,12 +412,10 @@ test('NT: top band (> 5000000)', () => {
 
 const GRAPH_YEARS = 15;
 
-function buildChartOptions(metric, isDark) {
-  const gridColor = isDark ? 'rgba(255,255,255,0.07)' : 'rgba(0,0,0,0.07)';
-  const tickColor = isDark ? '#9CA3AF' : '#6B7280';
-  const tooltipBg = isDark ? '#1F2937' : '#FFFFFF';
-  const tooltipBorder = isDark ? '#374151' : '#E5E7EB';
-  const tooltipText = isDark ? '#F9FAFB' : '#1F2937';
+// The app reads these from CSS variables (cssVar); colours are not tested here.
+function buildChartOptions(metric) {
+  const gridColor = 'grid', tickColor = 'tick', tooltipBg = 'bg',
+        tooltipBorder = 'border', tooltipText = 'text';
   const isCurrency = metric === 'value' || metric === 'equity' || metric === 'cumulativeCashFlow' || metric === 'totalProfit';
 
   const options = {
@@ -479,62 +477,26 @@ function buildChartOptions(metric, isDark) {
 console.log('\nbuildChartOptions — structure');
 
 test('returns responsive:true and maintainAspectRatio:false', () => {
-  const opts = buildChartOptions('value', false);
+  const opts = buildChartOptions('value');
   assert.strictEqual(opts.responsive, true);
   assert.strictEqual(opts.maintainAspectRatio, false);
 });
 
 test('interaction mode is "index" with intersect:false', () => {
-  const opts = buildChartOptions('value', false);
+  const opts = buildChartOptions('value');
   assert.strictEqual(opts.interaction.mode, 'index');
   assert.strictEqual(opts.interaction.intersect, false);
 });
 
 test('legend display is false', () => {
-  const opts = buildChartOptions('value', false);
+  const opts = buildChartOptions('value');
   assert.strictEqual(opts.plugins.legend.display, false);
 });
 
 test('x and y scale objects are present', () => {
-  const opts = buildChartOptions('value', false);
+  const opts = buildChartOptions('value');
   assert.ok(opts.scales.x, 'scales.x should exist');
   assert.ok(opts.scales.y, 'scales.y should exist');
-});
-
-// ---------------------------------------------------------------------------
-// buildChartOptions — isDark colour switching
-// ---------------------------------------------------------------------------
-
-console.log('\nbuildChartOptions — isDark colour switching');
-
-test('dark mode sets tooltip background to #1F2937', () => {
-  const opts = buildChartOptions('value', true);
-  assert.strictEqual(opts.plugins.tooltip.backgroundColor, '#1F2937');
-});
-
-test('light mode sets tooltip background to #FFFFFF', () => {
-  const opts = buildChartOptions('value', false);
-  assert.strictEqual(opts.plugins.tooltip.backgroundColor, '#FFFFFF');
-});
-
-test('dark mode sets tooltip border to #374151', () => {
-  const opts = buildChartOptions('value', true);
-  assert.strictEqual(opts.plugins.tooltip.borderColor, '#374151');
-});
-
-test('light mode sets tooltip border to #E5E7EB', () => {
-  const opts = buildChartOptions('value', false);
-  assert.strictEqual(opts.plugins.tooltip.borderColor, '#E5E7EB');
-});
-
-test('dark mode tick colour is #9CA3AF', () => {
-  const opts = buildChartOptions('value', true);
-  assert.strictEqual(opts.plugins.tooltip.bodyColor, '#9CA3AF');
-});
-
-test('light mode tick colour is #6B7280', () => {
-  const opts = buildChartOptions('value', false);
-  assert.strictEqual(opts.plugins.tooltip.bodyColor, '#6B7280');
 });
 
 // ---------------------------------------------------------------------------
@@ -544,7 +506,7 @@ test('light mode tick colour is #6B7280', () => {
 console.log('\nbuildChartOptions — tooltip label callback');
 
 test('currency metric: tooltip label callback formats with $', () => {
-  const opts = buildChartOptions('value', false);
+  const opts = buildChartOptions('value');
   const cb = opts.plugins.tooltip.callbacks.label;
   const result = cb({ parsed: { y: 500000 }, dataset: { label: 'Prop A' } });
   assert.ok(result.includes('$'), 'should contain $ sign for currency metric');
@@ -552,14 +514,14 @@ test('currency metric: tooltip label callback formats with $', () => {
 });
 
 test('currency metric "equity": tooltip label callback formats with $', () => {
-  const opts = buildChartOptions('equity', false);
+  const opts = buildChartOptions('equity');
   const cb = opts.plugins.tooltip.callbacks.label;
   const result = cb({ parsed: { y: 150000 }, dataset: { label: 'P1' } });
   assert.ok(result.includes('$'));
 });
 
 test('currency metric "totalProfit": tooltip label callback formats with $', () => {
-  const opts = buildChartOptions('totalProfit', false);
+  const opts = buildChartOptions('totalProfit');
   const cb = opts.plugins.tooltip.callbacks.label;
   const result = cb({ parsed: { y: 320000 }, dataset: { label: 'P1' } });
   assert.ok(result.includes('$'), 'totalProfit should be treated as a currency metric');
@@ -567,7 +529,7 @@ test('currency metric "totalProfit": tooltip label callback formats with $', () 
 });
 
 test('non-currency metric "annualisedReturn": tooltip label uses % not $', () => {
-  const opts = buildChartOptions('annualisedReturn', false);
+  const opts = buildChartOptions('annualisedReturn');
   const cb = opts.plugins.tooltip.callbacks.label;
   const result = cb({ parsed: { y: 7.53 }, dataset: { label: 'P1' } });
   assert.ok(result.includes('%'), 'should contain % for non-currency metric');
@@ -575,14 +537,14 @@ test('non-currency metric "annualisedReturn": tooltip label uses % not $', () =>
 });
 
 test('tooltip label callback returns null when val is null', () => {
-  const opts = buildChartOptions('value', false);
+  const opts = buildChartOptions('value');
   const cb = opts.plugins.tooltip.callbacks.label;
   const result = cb({ parsed: { y: null }, dataset: { label: 'P1' } });
   assert.strictEqual(result, null);
 });
 
 test('y-axis tick callback uses % for annualisedReturn', () => {
-  const opts = buildChartOptions('annualisedReturn', false);
+  const opts = buildChartOptions('annualisedReturn');
   const tickCb = opts.scales.y.ticks.callback;
   const result = tickCb(8.5);
   assert.ok(result.includes('%'));
@@ -590,7 +552,7 @@ test('y-axis tick callback uses % for annualisedReturn', () => {
 });
 
 test('y-axis tick callback uses $ for value metric', () => {
-  const opts = buildChartOptions('value', false);
+  const opts = buildChartOptions('value');
   const tickCb = opts.scales.y.ticks.callback;
   const result = tickCb(250000);
   assert.ok(result.includes('$'));
@@ -603,7 +565,7 @@ test('y-axis tick callback uses $ for value metric', () => {
 console.log('\nbuildChartOptions — label callback with annual return');
 
 test('label includes formatCurrency output and / X.XX% suffix when _annualisedReturnData has numeric value', () => {
-  const opts = buildChartOptions('totalProfit', false);
+  const opts = buildChartOptions('totalProfit');
   const cb = opts.plugins.tooltip.callbacks.label;
   // Dataset has _annualisedReturnData; dataIndex 2 holds 5.00
   const ctx = {
@@ -618,7 +580,7 @@ test('label includes formatCurrency output and / X.XX% suffix when _annualisedRe
 });
 
 test('label has no / suffix when _annualisedReturnData value at index is null (year 0 sentinel)', () => {
-  const opts = buildChartOptions('totalProfit', false);
+  const opts = buildChartOptions('totalProfit');
   const cb = opts.plugins.tooltip.callbacks.label;
   // Year 0 stored as null — no suffix should appear
   const ctx = {
@@ -631,7 +593,7 @@ test('label has no / suffix when _annualisedReturnData value at index is null (y
 });
 
 test('label has no / suffix when dataset has no _annualisedReturnData (non-totalProfit metric)', () => {
-  const opts = buildChartOptions('value', false);
+  const opts = buildChartOptions('value');
   const cb = opts.plugins.tooltip.callbacks.label;
   // Dataset without the parallel array (non-totalProfit metric)
   const ctx = {
@@ -644,7 +606,7 @@ test('label has no / suffix when dataset has no _annualisedReturnData (non-total
 });
 
 test('label truncates property name exceeding 18 chars with Unicode ellipsis', () => {
-  const opts = buildChartOptions('value', false);
+  const opts = buildChartOptions('value');
   const cb = opts.plugins.tooltip.callbacks.label;
   // Name is 22 chars — should be truncated to 17 chars + U+2026
   const longName = 'A Very Long Property';  // 20 chars
