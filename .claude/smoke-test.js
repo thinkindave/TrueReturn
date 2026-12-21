@@ -25,7 +25,7 @@ const TESTS_DIR = path.join(__dirname, '../tests');
 const TEST_SUITES = [
   { label: 'tests/unit.js', file: path.join(TESTS_DIR, 'unit.js'), minTests: 251 },
   { label: 'tests/engine.test.js', file: path.join(TESTS_DIR, 'engine.test.js'), minTests: 138 },
-  { label: 'tests/band.test.js', file: path.join(TESTS_DIR, 'band.test.js'), minTests: 25 }
+  { label: 'tests/band.test.js', file: path.join(TESTS_DIR, 'band.test.js'), minTests: 32 }
 ];
 
 // Files in tests/ that are not themselves suites.
@@ -1214,16 +1214,20 @@ if (inlineHandlers && inlineHandlers.length > 0) {
   else problems.forEach(m => fail('Band never recomputes: ' + m));
 })();
 
-// 23. #23 label grid. At 768px (iPad portrait) the 13-track column grid is
-//     wider than the card can give it, so the header labels spill into each
-//     other. Two things must hold inside @media (min-width: 768px):
-//     (a) .property-table-labels and .property-row declare ONE shared
-//         grid-template-columns (one rule, one selector list), so the labels
-//         stay aligned with the inputs;
-//     (b) the grids sit inside a .property-scroll wrapper that scrolls
-//         horizontally, around a .property-scroll-inner with a min-width, so
-//         the tracks never shrink below their content. Page overflow stays
-//         zero because the scrolling happens inside the card.
+// 23. Card grid guard. The old #23 guarded the header labels overlapping at
+//     768px; that cannot recur because the labels no longer exist. This now
+//     guards the properties card grid against page overflow at 360px and
+//     against the 8-property limit drifting between the UI and the saved state:
+//     (a) a rule for .property-grid uses repeat(auto-fill|auto-fit, minmax(min(100%, ...)))
+//         so a card never forces the page wider than the viewport;
+//     (b) .property-rows is display: contents and the markup nests
+//         .property-grid > .property-rows, then .property-add-tile, so the
+//         add tile is a sibling grid item of the cards;
+//     (c) the old table scaffolding (property-scroll, property-table-labels,
+//         prop-col-label) is gone from CSS and markup;
+//     (d) no card-level rule sets a min-width above 22.5rem / 360px;
+//     (e) deserializeState caps at MAX_PROPERTIES and no literal slice(0, 8)
+//         remains in index.html.
 (function () {
   function blocksOf(src, headRe) {
     const out = [];
@@ -1240,25 +1244,75 @@ if (inlineHandlers && inlineHandlers.length > 0) {
     return out;
   }
   const problems = [];
-  const media = blocksOf(html, /@media\s*\(\s*min-width:\s*768px\s*\)\s*\{/);
-  let shared = null, scroll = null, inner = null;
-  media.forEach(b => {
-    const rules = b.match(/[^{}]+\{[^{}]*\}/g) || [];
-    rules.forEach(r => {
-      const sel = r.slice(0, r.indexOf('{'));
-      const body = r.slice(r.indexOf('{'));
-      if (/\.property-table-labels\b/.test(sel) && /\.property-row\b/.test(sel) && /grid-template-columns:\s*[^;]+;/.test(body)) shared = body;
-      if (/\.property-scroll\s*(,|$)/.test(sel.trim()) && /overflow-x:\s*auto/.test(body)) scroll = body;
-      if (/\.property-scroll-inner\s*(,|$)/.test(sel.trim()) && /min-width:\s*[\d.]+(rem|px)/.test(body)) inner = body;
-    });
+  const styles = (html.match(/<style[^>]*>[\s\S]*?<\/style>/g) || []).join('\n').replace(/\/\*[\s\S]*?\*\//g, '');
+  // Top-level rules plus rules inside any @media block (flat, innermost declaration blocks).
+  const rules = (styles.match(/[^{}]+\{[^{}]*\}/g) || []).map(r => ({
+    sel: r.slice(0, r.indexOf('{')).trim(),
+    body: r.slice(r.indexOf('{'))
+  }));
+  // Also surface @media bodies through blocksOf so nothing is missed if the flat scan is thrown by nesting.
+  blocksOf(styles, /@media[^{]*\{/).forEach(b => {
+    (b.match(/[^{}]+\{[^{}]*\}/g) || []).forEach(r => rules.push({ sel: r.slice(0, r.indexOf('{')).trim(), body: r.slice(r.indexOf('{')) }));
   });
-  if (!shared) problems.push('(a) no rule inside @media (min-width: 768px) gives .property-table-labels and .property-row one shared grid-template-columns');
-  if (!scroll) problems.push('(b) no .property-scroll rule with overflow-x: auto inside @media (min-width: 768px)');
-  if (!inner) problems.push('(b) no .property-scroll-inner rule with a min-width inside @media (min-width: 768px)');
-  const wrap = /<div class="property-scroll">\s*<div class="property-scroll-inner">\s*<div class="property-table-labels">[\s\S]*?<div class="property-rows">/.test(html);
-  if (!wrap) problems.push('(b) .property-table-labels and .property-rows are not both inside .property-scroll > .property-scroll-inner');
-  if (problems.length === 0) ok('#23 label grid: labels and rows share one grid-template-columns, inside a horizontally scrolling wrapper with a min-width');
-  else problems.forEach(m => fail('#23 label grid: ' + m));
+
+  const gridRules = rules.filter(r => /\.property-grid\b/.test(r.sel) && /grid-template-columns:/.test(r.body));
+  const gridGood = r => /grid-template-columns:\s*repeat\(\s*auto-(fill|fit)/.test(r.body) && /minmax\(\s*min\(\s*100%\s*,/.test(r.body);
+  if (gridRules.length === 0) problems.push('(a) no rule for .property-grid declares grid-template-columns');
+  gridRules.filter(r => !gridGood(r)).forEach(r => problems.push('(a) "' + r.sel.slice(0, 60) + '" declares grid-template-columns that is not repeat(auto-fill|auto-fit, minmax(min(100%, ...)))'));
+
+  const contentsOk = rules.some(r => /\.property-rows\b/.test(r.sel) && /display:\s*contents/.test(r.body));
+  if (!contentsOk) problems.push('(b) no rule for .property-rows declares display: contents');
+  const nestOk = /<div class="property-grid">[\s\S]*?<div class="property-rows"[\s\S]*?class="property-add-tile"/.test(html);
+  if (!nestOk) problems.push('(b) markup does not nest <div class="property-grid"> > <div class="property-rows"> followed by class="property-add-tile"');
+  (function () {
+    function divEnd(from) {
+      const re = /<div\b|<\/div>/g;
+      re.lastIndex = from;
+      let depth = 0, m;
+      while ((m = re.exec(html))) {
+        if (m[0] === '</div>') { if (--depth === 0) return m.index + m[0].length; }
+        else depth++;
+      }
+      return -1;
+    }
+    const gStart = html.indexOf('<div class="property-grid"');
+    const rStart = html.indexOf('<div class="property-rows"');
+    if (gStart === -1 || rStart === -1) { problems.push('(b) property-grid or property-rows container not found'); return; }
+    const rEnd = divEnd(rStart), gEnd = divEnd(gStart);
+    const tile = html.indexOf('class="property-add-tile"');
+    if (rEnd === -1 || gEnd === -1) problems.push('(b) could not find the matching </div> for property-rows or property-grid');
+    else if (tile === -1 || tile < rEnd || tile > gEnd) problems.push('(b) the add tile is not outside .property-rows and inside .property-grid');
+  })();
+
+  ['property-scroll', 'property-table-labels', 'prop-col-label'].forEach(n => {
+    if (html.indexOf(n) !== -1) problems.push('(c) "' + n + '" still appears in index.html');
+  });
+
+  rules.forEach(r => {
+    if (!/\.property-entry\b|\.property-grid\b|\.property-add-tile\b|\.pc-|\.pf\b/.test(r.sel)) return;
+    const re = /(?:^|[;{\s])(min-width|width):\s*([\d.]+)(rem|px)/g;
+    let m;
+    while ((m = re.exec(r.body))) {
+      const px = m[3] === 'rem' ? parseFloat(m[2]) * 16 : parseFloat(m[2]);
+      if (px > 360) problems.push('(d) "' + r.sel.slice(0, 60) + '" declares ' + m[1] + ' ' + m[2] + m[3] + ' (> 22.5rem / 360px)');
+    }
+  });
+
+  const dsHead = /function deserializeState\s*\([^)]*\)\s*\{/.exec(html);
+  const ds = dsHead ? (blocksOf(html.slice(dsHead.index), /function deserializeState\s*\([^)]*\)\s*\{/)[0] || null) : null;
+  if (ds === null) problems.push('(e) function deserializeState was not found');
+  else if (!/slice\(\s*0\s*,\s*MAX_PROPERTIES\s*\)/.test(ds)) problems.push('(e) deserializeState does not use slice(0, MAX_PROPERTIES)');
+  if (/slice\(\s*0\s*,\s*8\s*\)/.test(html)) problems.push('(e) index.html still contains a literal slice(0, 8)');
+
+  ['addPropertyRow', 'copyEntry'].forEach(name => {
+    const head = new RegExp('function ' + name + '\\s*\\([^)]*\\)\\s*\\{').exec(html);
+    const body = head ? (blocksOf(html.slice(head.index), new RegExp('function ' + name + '\\s*\\([^)]*\\)\\s*\\{'))[0] || '') : null;
+    if (body === null) problems.push('(f) function ' + name + ' was not found');
+    else if (!/MAX_PROPERTIES/.test(body)) problems.push('(f) function ' + name + ' does not reference MAX_PROPERTIES');
+  });
+
+  if (problems.length === 0) ok('card grid: auto-fill grid with min(100%) tracks, display: contents rows, add tile in grid, no table scaffolding, no card min-width over 360px, 8-limit via MAX_PROPERTIES');
+  else problems.forEach(m => fail('card grid: ' + m));
 })();
 
 // 24. Old dark-palette colours must not survive in the stylesheet. Direction D

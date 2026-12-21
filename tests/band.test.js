@@ -5,7 +5,7 @@
 const { assert, test, approxEqual, summary } = require('./harness.js');
 const { bandPillText, bandBreakEvenSubline, bandGrowthSubline, bandCardState,
         bandWeeklyTint, bandBarWidths, bandAbbrev, bandChartModel, bandWeeklySubline,
-        bandSharesHeading, bandBenchRowName, bandLeverageLine, bandBenchCaveat } = require('../band.js');
+        bandSharesHeading, bandBenchRowName, bandLeverageLine, bandBenchCaveat, propertySummaryText } = require('../band.js');
 
 console.log('\nbandPillText');
 
@@ -157,6 +157,50 @@ console.log('\nbandAbbrev rounding');
 test('999,600 rounds up to $1.00m, not $1000k', () => {
   assert.strictEqual(bandAbbrev(999600), '$1.00m');
   assert.strictEqual(bandAbbrev(-999600), '-$1.00m');
+});
+
+
+console.log('\npropertySummaryText');
+
+const PST_BASE = { depositPct: '20', loanType: 'PI', loanTerm: '30', interestRate: '6.72',
+  state: 'QLD', managementFee: '8', expectedGrowth: '6', ageLabel: 'Established, 10–20 years' };
+const pst = over => propertySummaryText(Object.assign({}, PST_BASE, over));
+
+test('example inputs', () => {
+  assert.strictEqual(pst({}),
+    '20% deposit · P&I over 30 yrs at 6.72% · QLD · 8% management · 6% growth · Established, 10–20 years');
+});
+
+test('interest only has no term', () => {
+  const t = pst({ loanType: 'IO', loanTerm: '30', interestRate: '6.5', state: 'NSW' });
+  assert.ok(t.includes('Interest only at 6.5%'));
+  assert.ok(!t.includes('yrs'));
+});
+
+test('numbers are shown as typed', () => {
+  assert.ok(pst({ interestRate: '6.50' }).includes('at 6.50%'));
+});
+
+test('blank values drop their clause', () => {
+  const t = pst({ depositPct: '', managementFee: ' ' });
+  assert.ok(t.startsWith('P&I over'));
+  assert.ok(!t.includes('% deposit'));
+  assert.ok(!t.includes('% management'));
+});
+
+test('blank rate drops the loan clause', () => {
+  const t = pst({ interestRate: '' });
+  assert.ok(!t.includes('P&I'));
+  assert.ok(!t.includes('Interest only'));
+});
+
+test('PI with blank term', () => {
+  assert.ok(pst({ loanTerm: '' }).includes('P&I at 6.72%'));
+});
+
+test('all blank gives empty string', () => {
+  assert.strictEqual(propertySummaryText({ depositPct: '', loanType: 'PI', loanTerm: '', interestRate: '',
+    state: '', managementFee: '', expectedGrowth: '', ageLabel: '' }), '');
 });
 
 summary();

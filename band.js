@@ -90,10 +90,32 @@ function bandChartModel(series, breakEvenYear, cashFlowPositiveYear) {
   return { points, lastYear, title, breakEven: be, cfPositive: cf };
 }
 
+function propertySummaryText(fields) {
+  const f = fields || {};
+  const v = k => (f[k] === null || f[k] === undefined) ? '' : String(f[k]).trim();
+  const clauses = [];
+  if (v('depositPct')) clauses.push(v('depositPct') + '% deposit');
+  if (v('interestRate')) {
+    if (f.loanType === 'IO') {
+      clauses.push('Interest only at ' + v('interestRate') + '%');
+    } else if (f.loanType === 'PI') {
+      clauses.push(v('loanTerm')
+        ? 'P&I over ' + v('loanTerm') + ' yrs at ' + v('interestRate') + '%'
+        : 'P&I at ' + v('interestRate') + '%');
+    }
+  }
+  if (v('state')) clauses.push(v('state'));
+  if (v('managementFee')) clauses.push(v('managementFee') + '% management');
+  if (v('expectedGrowth')) clauses.push(v('expectedGrowth') + '% growth');
+  if (v('ageLabel')) clauses.push(v('ageLabel'));
+  return clauses.join(' · ');
+}
+
 if (typeof module !== 'undefined' && module.exports) {
   module.exports = {
     bandPillText, bandBreakEvenSubline, bandGrowthSubline, bandCardState,
     bandWeeklyTint, bandBarWidths, bandAbbrev, bandChartModel, bandWeeklySubline,
     bandSharesHeading, bandBenchRowName, bandLeverageLine, bandBenchCaveat,
+    propertySummaryText,
   };
 }
