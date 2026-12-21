@@ -5,7 +5,8 @@
 const { assert, test, approxEqual, summary } = require('./harness.js');
 const { bandPillText, bandBreakEvenSubline, bandGrowthSubline, bandCardState,
         bandWeeklyTint, bandBarWidths, bandAbbrev, bandChartModel, bandWeeklySubline,
-        bandSharesHeading, bandBenchRowName, bandLeverageLine, bandBenchCaveat, propertySummaryText } = require('../band.js');
+        bandSharesHeading, bandBenchRowName, bandLeverageLine, bandBenchCaveat, propertySummaryText,
+        bandBreakEvenLabel, bandEndFigure, bandCashFlowLabel } = require('../band.js');
 
 console.log('\nbandPillText');
 
@@ -201,6 +202,152 @@ test('PI with blank term', () => {
 test('all blank gives empty string', () => {
   assert.strictEqual(propertySummaryText({ depositPct: '', loanType: 'PI', loanTerm: '', interestRate: '',
     state: '', managementFee: '', expectedGrowth: '', ageLabel: '' }), '');
+});
+
+console.log('\nbandBreakEvenLabel');
+
+// Pixel geometry: y grows downwards, so "above" is a smaller y.
+const BEL_AREA = { left: 100, right: 800, top: 100, bottom: 400 };
+const bel = over => bandBreakEvenLabel(Object.assign({
+  x: 290, y: 350, w: 130, h: 14, area: BEL_AREA, lineX: 380, avoid: [],
+  curve: [{ x: 150, y: 380 }, { x: 290, y: 350 }, { x: 380, y: 320 }, { x: 800, y: 150 }],
+}, over));
+// Highest point of the curve (smallest y) across the label's width.
+const belCurveTop = (curve, b) => {
+  let top = Infinity;
+  for (let i = 1; i < curve.length; i++) {
+    const p = curve[i - 1], q = curve[i];
+    for (let x = Math.max(p.x, b.x0); x <= Math.min(q.x, b.x1); x++) {
+      top = Math.min(top, p.y + (q.y - p.y) * (x - p.x) / (q.x - p.x));
+    }
+  }
+  return top;
+};
+
+test('sits above the marker and the curve on a rising line', () => {
+  const b = bel({});
+  assert.ok(b.y1 < 350 - 9, 'clears the marker');
+  assert.ok(b.y1 < belCurveTop([{ x: 150, y: 380 }, { x: 290, y: 350 }, { x: 380, y: 320 }], b) - 3, 'clears the curve');
+  assert.ok(b.x1 < 380, 'left of the dashed line');
+});
+
+test('break-even at the left edge still clears a rising curve', () => {
+  const curve = [{ x: 150, y: 380 }, { x: 300, y: 300 }, { x: 800, y: 150 }];
+  const b = bel({ x: 150, y: 380, lineX: null, curve });
+  assert.ok(b.x0 >= BEL_AREA.left);
+  assert.ok(b.y1 < belCurveTop(curve, b) - 3);
+});
+
+test('dashed line at the marker: label stays to one side of it', () => {
+  const b = bel({ lineX: 290 });
+  assert.ok(b.x1 < 290 || b.x0 > 290);
+  assert.ok(b.y1 < 350);
+});
+
+test('avoids the other labels', () => {
+  const other = { x0: 150, x1: 300, y0: 315, y1: 345 };
+  const b = bel({ avoid: [other] });
+  assert.ok(b.x1 <= other.x0 || b.x0 >= other.x1 || b.y1 <= other.y0 || b.y0 >= other.y1);
+});
+
+// Highest and lowest the curve gets across the label must both miss its box.
+const belClearsCurve = (curve, b) => {
+  for (let i = 1; i < curve.length; i++) {
+    const p = curve[i - 1], q = curve[i];
+    for (let x = Math.ceil(Math.max(p.x, b.x0)); x <= Math.min(q.x, b.x1); x++) {
+      const y = p.y + (q.y - p.y) * (x - p.x) / (q.x - p.x);
+      if (y > b.y0 - 3 && y < b.y1 + 3) return false;
+    }
+  }
+  return true;
+};
+
+test('break-even in the last year sits above the curve, beside the end figure', () => {
+  const curve = [{ x: 150, y: 380 }, { x: 600, y: 230 }, { x: 800, y: 130 }];
+  const end = { x0: 740, x1: 806, y0: 91, y1: 117 };
+  const b = bel({ x: 800, y: 130, lineX: null, curve, avoid: [end] });
+  assert.ok(belClearsCurve(curve, b), 'clears the curve');
+  assert.ok(b.y1 < 130 && b.x1 <= end.x0, 'above, left of the end figure');
+  assert.ok(b.y0 >= BEL_AREA.top);
+});
+
+test('no room above: drops below without touching the curve or other labels', () => {
+  const curve = [{ x: 150, y: 110 }, { x: 800, y: 105 }];
+  const other = { x0: 380, x1: 480, y0: 110, y1: 140 };
+  const b = bel({ x: 400, y: 108, lineX: null, curve, avoid: [other] });
+  assert.ok(b.y0 >= BEL_AREA.top && b.y1 <= BEL_AREA.bottom);
+  assert.ok(belClearsCurve(curve, b));
+  assert.ok(b.x1 <= other.x0 || b.x0 >= other.x1 || b.y0 >= other.y1);
+});
+
+test('crosses the dashed line rather than drifting far from the marker', () => {
+  // Phone-width chart: no room between the axis and a dashed line close by.
+  const b = bel({ x: 145, y: 380, w: 100, h: 12, lineX: 175,
+    area: { left: 120, right: 330, top: 100, bottom: 400 },
+    curve: [{ x: 130, y: 390 }, { x: 145, y: 380 }, { x: 175, y: 360 }, { x: 220, y: 325 }, { x: 330, y: 110 }] });
+  assert.ok(380 - b.y1 < 90, 'stays near the marker');
+  assert.ok(b.y1 < 380 - 9, 'still above it');
+});
+
+console.log('\nbandEndFigure / bandCashFlowLabel');
+
+const RISING = [{ x: 150, y: 380 }, { x: 600, y: 230 }, { x: 800, y: 130 }];
+const endFig = (curve, over) => bandEndFigure(Object.assign({
+  x: 800, y: curve[curve.length - 1].y, w: 60, h: 26, area: BEL_AREA, curve }, over));
+const cfl = over => bandCashFlowLabel(Object.assign({ lineX: 600, w: 150, h: 17, area: BEL_AREA,
+  minY: 66, maxX: 820, end: endFig(RISING), curve: RISING }, over));
+const apart = (a, b) => a.x1 <= b.x0 || a.x0 >= b.x1 || a.y1 <= b.y0 || a.y0 >= b.y1;
+
+test('end figure sits above the dot on a rising curve', () => {
+  const b = endFig(RISING);
+  assert.strictEqual(b.y1, 130 - 13);
+  assert.strictEqual(b.x1, 806);
+});
+
+test('end figure clears a falling curve', () => {
+  const falling = [{ x: 150, y: 150 }, { x: 700, y: 200 }, { x: 800, y: 260 }];
+  const b = endFig(falling);
+  assert.ok(belClearsCurve(falling, b));
+  assert.ok(b.y1 <= BEL_AREA.bottom);
+});
+
+test('end figure on a falling curve that ends at the bottom stays off the axis', () => {
+  const falling = [{ x: 150, y: 150 }, { x: 700, y: 340 }, { x: 800, y: 385 }];
+  const b = endFig(falling);
+  assert.ok(belClearsCurve(falling, b));
+  assert.ok(b.y1 <= BEL_AREA.bottom);
+});
+
+test('cash-flow label sits top left of its line when there is room', () => {
+  const b = cfl({});
+  assert.strictEqual(b.x1, 592);
+  assert.strictEqual((b.y0 + b.y1) / 2, 112);
+});
+
+test('cash-flow label makes way for the end figure', () => {
+  [800, 750, 700].forEach(lineX => {
+    const b = cfl({ lineX });
+    assert.ok(apart(b, endFig(RISING)), 'clear of the figure at ' + lineX);
+    assert.ok(belClearsCurve(RISING, b), 'clear of the curve at ' + lineX);
+    assert.ok(b.y0 >= 66 && b.y1 <= BEL_AREA.bottom, 'inside at ' + lineX);
+  });
+});
+
+test('phone width: early line, label to its right, end figure left alone', () => {
+  const area = { left: 50, right: 235, top: 40, bottom: 190 };
+  const curve = [{ x: 50, y: 180 }, { x: 150, y: 125 }, { x: 235, y: 55 }];
+  const end = bandEndFigure({ x: 235, y: 55, w: 42, h: 16, area, curve });
+  const b = bandCashFlowLabel({ lineX: 120, w: 110, h: 12, area, minY: 6, maxX: 255, end, curve });
+  assert.strictEqual(end.y1, 55 - 8);
+  assert.ok(apart(b, end) && belClearsCurve(curve, b));
+  assert.ok(b.x0 > 120 && b.x1 <= 255, 'right of its line, inside the canvas');
+  assert.ok(b.y0 >= 6);
+});
+
+test('cash-flow label drops to the foot of its line when the top is taken', () => {
+  const b = cfl({ lineX: 800, minY: 95 });
+  assert.strictEqual(b.y1, BEL_AREA.bottom - 4);
+  assert.ok(belClearsCurve(RISING, b));
 });
 
 summary();

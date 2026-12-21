@@ -26,7 +26,7 @@ const TESTS_DIR = path.join(__dirname, '../tests');
 const TEST_SUITES = [
   { label: 'tests/unit.js', file: path.join(TESTS_DIR, 'unit.js'), minTests: 251 },
   { label: 'tests/engine.test.js', file: path.join(TESTS_DIR, 'engine.test.js'), minTests: 138 },
-  { label: 'tests/band.test.js', file: path.join(TESTS_DIR, 'band.test.js'), minTests: 32 }
+  { label: 'tests/band.test.js', file: path.join(TESTS_DIR, 'band.test.js'), minTests: 46 }
 ];
 
 // Files in tests/ that are not themselves suites.

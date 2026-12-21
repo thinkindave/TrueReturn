@@ -4134,7 +4134,7 @@
   <div id="globalTooltip" role="tooltip" aria-hidden="true"></div>
 
   <script src="engine.js?v=3b05a19b"></script>
-  <script src="band.js?v=ddcefade"></script>
+  <script src="band.js?v=c96e7e4f"></script>
   <script>
     // Shared state
     window.TrueReturn = {
@@ -6747,7 +6747,6 @@
 
       // Label sizes step down with the chart area's width: [ticks/markers, end figure].
       const bandSizes = areaW => areaW >= 700 ? [17, 26] : areaW >= 450 ? [14, 20] : [12, 16];
-      const boxesOverlap = (p, q) => p.x0 < q.x1 && q.x0 < p.x1 && p.y0 < q.y1 && q.y0 < p.y1;
 
       const markers = {
         id: 'bandMarkers',
@@ -6757,41 +6756,30 @@
           const endFont = '700 ' + endFs + 'px "' + displayFont + '", sans-serif';
           c.save();
           c.textBaseline = 'middle';
-          let cfLine = null, cfBox = null, cfLabelPos = null;
-          // Cash-flow-positive: dashed vertical line and label to its left.
-          if (model.cfPositive !== null) {
-            const x = xs.getPixelForValue(model.cfPositive);
-            cfLine = x;
-            c.strokeStyle = text; c.lineWidth = 2; c.setLineDash([5, 5]);
-            c.beginPath(); c.moveTo(x, area.top); c.lineTo(x, area.bottom); c.stroke();
-            c.setLineDash([]);
-            c.font = '600 ' + fs + 'px ' + bodyFont;
-            const cfW = c.measureText('Cash-flow positive').width;
-            const leftSide = x - 8 - cfW >= area.left;
-            cfLabelPos = { x: leftSide ? x - 8 : x + 8, align: leftSide ? 'right' : 'left', w: cfW };
-          }
-          // End point geometry (drawn after the labels are placed).
+          const bodyLabelFont = '600 ' + fs + 'px ' + bodyFont;
+          const curve = model.points.map(p => ({ x: xs.getPixelForValue(p.year), y: ys.getPixelForValue(p.value) }));
+          const labelTop = area.top - 30; // labels may use the layout padding above the plot (36px)
+          // End point: placed first, drawn last. The other labels make way for it.
           const ex = xs.getPixelForValue(lastPt.year), ey = ys.getPixelForValue(lastPt.value);
           c.font = endFont;
-          const endText = bandAbbrev(lastPt.value), endW = c.measureText(endText).width;
-          const endBox = dy => ({ x0: ex + 6 - endW, x1: ex + 6, y0: ey + dy - endFs / 2, y1: ey + dy + endFs / 2 });
-          let endDy = -endFs;
-          if (cfLabelPos) {
-            const cfBoxAt = y => ({
-              x0: cfLabelPos.align === 'right' ? cfLabelPos.x - cfLabelPos.w : cfLabelPos.x,
-              x1: cfLabelPos.align === 'right' ? cfLabelPos.x : cfLabelPos.x + cfLabelPos.w,
-              y0: y - fs / 2, y1: y + fs / 2
+          const endText = bandAbbrev(lastPt.value);
+          const endBox = bandEndFigure({ x: ex, y: ey, w: c.measureText(endText).width, h: endFs, area, curve });
+          c.font = bodyLabelFont;
+          let cfLine = null, cfBox = null;
+          // Cash-flow-positive: dashed vertical line with its label beside it.
+          if (model.cfPositive !== null) {
+            cfLine = xs.getPixelForValue(model.cfPositive);
+            c.strokeStyle = text; c.lineWidth = 2; c.setLineDash([5, 5]);
+            c.beginPath(); c.moveTo(cfLine, area.top); c.lineTo(cfLine, area.bottom); c.stroke();
+            c.setLineDash([]);
+            cfBox = bandCashFlowLabel({
+              lineX: cfLine, w: c.measureText('Cash-flow positive').width, h: fs,
+              area, minY: labelTop, maxX: area.right + 20, end: endBox, curve
             });
-            let cfY = area.top + 12;
-            cfBox = cfBoxAt(cfY);
-            if (boxesOverlap(cfBox, endBox(endDy))) {
-              endDy = endFs;
-              if (boxesOverlap(cfBox, endBox(endDy))) { cfY = area.bottom - fs / 2 - 4; cfBox = cfBoxAt(cfY); }
-            }
-            c.fillStyle = strong; c.font = '600 ' + fs + 'px ' + bodyFont;
-            c.textAlign = cfLabelPos.align; c.fillText('Cash-flow positive', cfLabelPos.x, cfY);
+            c.fillStyle = strong; c.textAlign = 'left';
+            c.fillText('Cash-flow positive', cfBox.x0, (cfBox.y0 + cfBox.y1) / 2);
           }
-          // Break-even: hollow circle and label, kept clear of the dashed line.
+          // Break-even: hollow circle, with its label above the curve.
           if (model.breakEven !== null) {
             const bv = valueAt(model.breakEven);
             if (bv !== null) {
@@ -6799,30 +6787,30 @@
               c.beginPath(); c.arc(x, y, 7, 0, Math.PI * 2);
               c.fillStyle = surface; c.fill();
               c.lineWidth = 5; c.strokeStyle = accent; c.stroke();
-              c.fillStyle = strong; c.font = '600 ' + fs + 'px ' + bodyFont;
+              c.fillStyle = strong; c.font = bodyLabelFont;
               const beLabel = 'Break-even, year ' + model.breakEven;
               const beW = c.measureText(beLabel).width;
-              const off = fs + 11;
-              const tries = [['right', off], ['left', off], ['right', -off], ['left', -off]];
-              let pick = null;
-              for (let i = 0; i < tries.length && !pick; i++) {
-                const right = tries[i][0] === 'right';
-                const x0 = right ? x + 6 : x - 6 - beW, x1 = x0 + beW;
-                const inside = x0 >= area.left && x1 <= area.right;
-                const crosses = cfLine !== null && cfLine > x0 - 4 && cfLine < x1 + 4;
-                if (inside && !crosses) pick = tries[i];
-              }
-              if (!pick) pick = tries[0];
-              c.textAlign = pick[0] === 'right' ? 'left' : 'right';
-              c.fillText(beLabel, pick[0] === 'right' ? x + 6 : x - 6, y + pick[1]);
+              const box = bandBreakEvenLabel({
+                x, y, w: beW, h: fs, lineX: cfLine,
+                area: { left: area.left, right: area.right, top: labelTop, bottom: area.bottom },
+                avoid: cfBox ? [cfBox, endBox] : [endBox], curve
+              });
+              c.textAlign = 'left';
+              // Surface-coloured outline keeps it readable over the dashed line.
+              c.lineWidth = 6; c.lineJoin = 'round'; c.strokeStyle = surface;
+              c.strokeText(beLabel, box.x0, (box.y0 + box.y1) / 2);
+              c.fillText(beLabel, box.x0, (box.y0 + box.y1) / 2);
             }
           }
-          // End point: filled dot and abbreviated figure.
-          c.beginPath(); c.arc(ex, ey, 9, 0, Math.PI * 2);
-          c.fillStyle = accent; c.fill();
+          // End point: filled dot and abbreviated figure, outlined against the dashed line.
           c.fillStyle = accent; c.font = endFont;
-          c.textAlign = 'right';
-          c.fillText(endText, ex + 6, ey + endDy);
+          c.textAlign = 'left';
+          if (endBox.y1 < ey) {
+            c.lineWidth = 6; c.lineJoin = 'round'; c.strokeStyle = surface;
+            c.strokeText(endText, endBox.x0, (endBox.y0 + endBox.y1) / 2);
+          }
+          c.beginPath(); c.arc(ex, ey, 9, 0, Math.PI * 2); c.fill();
+          c.fillText(endText, endBox.x0, (endBox.y0 + endBox.y1) / 2);
           c.restore();
         }
       };
