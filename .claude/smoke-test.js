@@ -8,6 +8,7 @@
 const fs = require('fs');
 const path = require('path');
 const { spawnSync } = require('child_process');
+const crypto = require('crypto');
 
 const HTML_PATH = path.join(__dirname, '../index.html');
 // about.html is a hand-written explainer of what the engine does. It has no
@@ -219,8 +220,8 @@ if (!fieldsFailed) ok('All required data-field attributes present (' + requiredF
 //    before the inline app script, and before initPropertySelection() runs.
 const ENGINE_PATH = path.join(__dirname, '../engine.js');
 const engineJs = fs.readFileSync(ENGINE_PATH, 'utf8');
-const engineTagMatches = html.match(/<script src="engine\.js"><\/script>/g);
-const engineTagIdx = html.indexOf('<script src="engine.js"></script>');
+const engineTagMatches = html.match(/<script src="engine\.js(?:\?v=[^"]*)?"><\/script>/g);
+const engineTagIdx = html.search(/<script src="engine\.js(\?v=[^"]*)?"><\/script>/);
 const appScriptIdx = html.indexOf('window.TrueReturn');
 const initIdx = html.indexOf('initPropertySelection();');
 if (!engineJs.includes('const stateDefaults')) {
@@ -1347,6 +1348,23 @@ if (inlineHandlers && inlineHandlers.length > 0) {
   });
   if (problems.length === 0) ok('#24 palette: no old dark-palette colours in the stylesheet outside the dark block and @media print');
   else problems.forEach(m => fail('#24 palette: ' + m));
+})();
+
+// 25. Script links carry ?v=<first 8 hex of the file's SHA-256>, so a browser
+//     never pairs a new index.html with a cached old engine.js or band.js.
+//     After editing either file, paste the version this check prints.
+(function () {
+  const problems = [];
+  ['engine.js', 'band.js'].forEach(name => {
+    const want = crypto.createHash('sha256')
+      .update(fs.readFileSync(path.join(__dirname, '..', name))).digest('hex').slice(0, 8);
+    const tags = html.match(new RegExp('<script src="' + name.replace('.', '\\.') + '[^"]*"', 'g')) || [];
+    const expected = '<script src="' + name + '?v=' + want + '"';
+    if (tags.length !== 1) problems.push('expected exactly one ' + name + ' script tag, found ' + tags.length);
+    else if (tags[0] !== expected) problems.push(tags[0] + '> is out of date: change it to ' + expected + '>');
+  });
+  if (problems.length === 0) ok('script versions: engine.js and band.js links match their file contents');
+  else problems.forEach(m => fail('script versions: ' + m));
 })();
 
 // Result
